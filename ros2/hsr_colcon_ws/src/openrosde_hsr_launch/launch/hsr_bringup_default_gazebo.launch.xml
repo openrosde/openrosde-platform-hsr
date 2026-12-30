@@ -6,7 +6,7 @@
   <!-- Upstream default: $(find-pkg-share hsrb_gazebo_bringup)/launch/hsrb_gazebo_bringup.launch.py -->
 
   <!-- Gazebo simulation arguments. -->
-  <arg name="gui" default="true" description="Open the window of Gazebo, or else run its server alone" />
+  <arg name="gui" default="$(eval '\'$(env DISPLAY none)\' not in (\'\', \'none\')')" description="Open the window of Gazebo, or else run its server alone, as on a machine without a screen" />
   <arg name="gazebo_world" default="$(find-pkg-share tmc_gazebo_worlds)/worlds/apartment.world" />
 
   <!-- Initial position of the robot in the world. -->
