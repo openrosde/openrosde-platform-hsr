@@ -14,7 +14,8 @@ ARG OPENROSDE_BASE_IMAGE=ghcr.io/openrosde/openrosde-base-ros1:main
 #
 # This image is publicly distributed by Toyota Motor Corporation, under the licenses that 'NOTICE' lists, and contains the full HSR ROS Noetic stack: URDF/SRDF, MoveIt configuration, navigation stack, controllers, all 'tmc_*' and 'hsrb_*' packages, and the WRS competition worlds.
 # It holds the simulation of the HSR on ROS Noetic already built from public sources, while Toyota develops the stack on ROS 2, which 'hsr-ros2-devel' builds from its sources.
-FROM ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest AS hsr_binary
+# Its tag 'noetic-latest' can move, so the digest keeps the content that 'NOTICE' describes and that the CI has tested.
+FROM ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest@sha256:67d368a63a6f894ad8cdfa3ec92ba39c808ed15af4e8ec0c5925fa768da44ea8 AS hsr_binary
 
 ################################################################################
 
