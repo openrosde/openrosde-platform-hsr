@@ -1,3 +1,9 @@
+<p align="center">
+  <a href="https://openrosde.org/">
+    <img src="https://raw.githubusercontent.com/openrosde/.github/main/profile/assets/robots/hsr.svg" alt="Silhouette of the HSR" width="192" height="192">
+  </a>
+</p>
+
 # OpenRoSDE Platform HSR
 
 The Toyota HSR (Human Support Robot) platforms of [OpenRoSDE](https://github.com/openrosde/openrosde), read "Open Robotic SDE", the open-source Software Development Environment for collaborative robotics research maintained by [Coarobo GK](https://coarobo.com/): `hsr-ros1` on ROS 1 Noetic, and `hsr-ros2` on ROS 2 Lyrical beside it, in simulation.
