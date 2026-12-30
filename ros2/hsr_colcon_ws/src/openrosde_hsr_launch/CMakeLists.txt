@@ -8,4 +8,9 @@ install(DIRECTORY config launch
   DESTINATION share/${PROJECT_NAME}
 )
 
+# Install the script that prints the model of MoveIt, which the launch file of RViz runs.
+install(PROGRAMS scripts/print_moveit_model.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 ament_package()

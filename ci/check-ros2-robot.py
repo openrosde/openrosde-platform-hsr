@@ -7,7 +7,7 @@ It checks, with a timeout:
 - that the laser, the inertial sensor, the camera of the hand, and the depth camera of the head publish,
 - that MoveIt plans and executes motions of the arm, and of the arm with the base, through the action '/move_group', to named poses of the SRDF,
 - that the gripper opens and closes,
-- and that the base follows a velocity forwards, sideways, and in rotation.
+- and that the base follows a velocity forwards, sideways, and in rotation, then stops.
 
 Usage: check-ros2-robot.py [--timeout <seconds>]
 """
@@ -75,6 +75,11 @@ BASE_VELOCITIES = {"forwards": (0.2, 0.0, 0.0), "sideways": (0.0, 0.2, 0.0), "in
 JOINT_TOLERANCE = 0.05
 BASE_MOTION = 0.3
 
+# The base rests once it moves less than this, in meters or radians, over this many messages of the odometry and this many seconds.
+REST_TOLERANCE = 0.005
+REST_MESSAGES = 10
+REST_SECONDS = 1.0
+
 
 class RobotCheck:
     def __init__(self, timeout):
@@ -83,6 +88,7 @@ class RobotCheck:
         self.joints = {}
         self.sensors = set()
         self.odometry = None
+        self.odometry_count = 0
         # The joints of the base come from the odometry, which only the joint states of MoveIt hold.
         for topic in ("/joint_states", "/whole_body_moveit/joint_states"):
             self.node.create_subscription(JointState, topic, lambda message: self.joints.update(zip(message.name, message.position)), 10)
@@ -110,6 +116,7 @@ class RobotCheck:
     def read_odometry(self, message):
         pose = message.pose.pose
         self.odometry = (pose.position.x, pose.position.y, 2.0 * math.atan2(pose.orientation.z, pose.orientation.w))
+        self.odometry_count += 1
 
     def check_controllers(self):
         self.wait_for(lambda: CONTROLLERS <= self.active_controllers, "the controllers " + ", ".join(sorted(CONTROLLERS)))
@@ -172,8 +179,20 @@ class RobotCheck:
                 return driven[direction] > BASE_MOTION
 
             self.wait_for(motion, f"the base to drive {direction}")
-        self.base_velocity.publish(Twist())
-        print("The base drove forwards, sideways, and in rotation.")
+        self.stop_base()
+        print("The base drove forwards, sideways, and in rotation, and stopped.")
+
+    def stop_base(self):
+        rest = {"pose": self.odometry, "count": self.odometry_count, "since": time.monotonic()}
+
+        def stopped():
+            self.base_velocity.publish(Twist())
+            x, y, yaw = (value - start for value, start in zip(self.odometry, rest["pose"]))
+            if max(abs(x), abs(y), abs(math.remainder(yaw, 2.0 * math.pi))) > REST_TOLERANCE:
+                rest.update(pose=self.odometry, count=self.odometry_count, since=time.monotonic())
+            return self.odometry_count - rest["count"] >= REST_MESSAGES and time.monotonic() - rest["since"] > REST_SECONDS
+
+        self.wait_for(stopped, "the base to stop")
 
 
 def main():
