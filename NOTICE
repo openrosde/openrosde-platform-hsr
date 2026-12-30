@@ -186,3 +186,12 @@ SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
 CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
 OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Packages of ROS 2
+
+This repository pins thirteen repositories `hsrb_*` and `tmc_*` of TOYOTA MOTOR CORPORATION, https://github.com/hsr-project, as Git submodules of `ros2/hsr_colcon_ws/src/` that it does not redistribute, and the image `hsr-ros2-devel` holds none of them.
+Each package that the workspace builds declares the Clear BSD License, whose notice stands above, and each repository holds it in its `LICENSE.txt`.
+
+The repository `hsrb_moveit`, https://github.com/hsr-project/hsrb_moveit, also holds an older `LICENCE.txt`, the "HSR Software License for Community Software A (Version 1.0)", which reserves the software for the members of the HSR Developers Community, and this repository holds no patch of it.
+
+The patches of `patches/ros2/hsr_colcon_ws/src/` modify files of `hsrb_controllers`, `hsrb_rosnav`, `hsrb_simulator`, `tmc_common`, `tmc_drivers`, `tmc_gazebo`, and `tmc_realtime_control`, so they are licensed under the Clear BSD License of these files, rather than under the Apache License, Version 2.0.

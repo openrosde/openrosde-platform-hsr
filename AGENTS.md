@@ -4,14 +4,16 @@ Instructions for AI agents and people working on this repository, the platform o
 
 ## Repository Overview
 
-This repository is an extension that the core of OpenRoSDE finds once it is cloned into `extensions/openrosde-platform-hsr/` of the core, where `bash ./SWITCH-ROBOT-PLATFORM.bash hsr-ros1` selects it.
-It holds the robot as sold, with its public drivers, on ROS 1 Noetic, and nothing else.
+This repository is an extension that the core of OpenRoSDE finds once it is cloned into `extensions/openrosde-platform-hsr/` of the core, where `bash ./SWITCH-ROBOT-PLATFORM.bash hsr-ros1` or `hsr-ros2` selects it.
+It holds the robot as sold, with its public drivers, on ROS 1 as `hsr-ros1` and on ROS 2 as `hsr-ros2`, and nothing else.
 
-- `env/hsr-ros1.env`, `docker/hsr-ros1-devel/Dockerfile`, and `docker/docker-compose-hsr-ros1.yaml`: The variables, the image layer, and the overlay of the platform.
-- `ros1/hsr_catkin_ws/src/`: The packages `openrosde_hsr_launch` and `openrosde_hsr_behaviors`.
+- `env/`, `docker/`, and `tmux/`: The files of both platforms, named `hsr-ros1` and `hsr-ros2`.
+- `ros1/hsr_catkin_ws/src/`: The ROS 1 packages `openrosde_hsr_launch` and `openrosde_hsr_behaviors`.
+- `ros2/hsr_colcon_ws/src/`: The ROS 2 packages `openrosde_hsr_launch` and `openrosde_hsr_behaviors`, beside the submodules `hsrb_*` and `tmc_*`.
+- `patches/`: The patches of the submodules on ROS 2, under BSD-3-Clause-Clear as modifications of their files.
 - `scripts/hsr-ros1/`: The script that `BRINGUP-ROS-ROBOT.bash` of the core calls.
-- `tmux/hsr-ros1.panes`: The panes of the `tmux` sessions of the platform.
-- `docs/robot-platforms/hsr-ros1.md`: The guide of the platform.
+- `docs/robot-platforms/`: The guide of each platform.
+- `ci/`: The check of the robot in Gazebo on ROS 2.
 
 <!-- shared-conventions:start -->
 
@@ -100,7 +102,9 @@ Another section of this file can add to these rules or name an exception, and th
 - Add no script of `ci/` that starts a launch file, unless it is a simulation that a `ci/allowed-simulation-launches.txt` of this repository names.
 - Add no setup, serial number, network address, or product binding of a company, since these live in a private extension of that company.
 - Record any new third-party software in `NOTICE`, and keep this repository under the Apache License 2.0.
-- Never copy a file of the Toyota software into this repository, since the image takes it from its own source, under its own license.
+- Never copy a file of the Toyota software into this repository, since the image and the submodules take it from its own source, under its own license.
+- Never edit a submodule in place, and add a patch in `patches/` instead, as Submodule Patches of the `AGENTS.md` of the core describes.
+- Add no patch of `hsrb_moveit`, whose second license file reserves it for the members of the HSR Developers Community.
 
 ## Checking Commands
 
