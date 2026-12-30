@@ -40,22 +40,22 @@ export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
 export ROS_DOMAIN_ID=77
 unset ROS_STATIC_PEERS
 
-# Start the robot in a process group of its own, run the client against it, stop every node of the launch file by stopping the group, and print the end of its log when the check failed.
+# Start the robot in a process group of its own, run the client against it, print the end of its log when the check failed, before the shutdown fills it, and stop every node of the launch file by stopping the group.
 echo "Starting the Toyota HSR on ROS 2 in Gazebo, with no network..."
 OPENROSDE_HSR_EXIT_CODE=0
 OPENROSDE_HSR_LAUNCH_LOG_FILE="$(mktemp /tmp/openrosde-hsr-gazebo-XXXXXX.log)"
 setsid ros2 launch "${OPENROSDE_HSR_CI_DIR}/hsr_ros2_check.launch.xml" < /dev/null > "${OPENROSDE_HSR_LAUNCH_LOG_FILE}" 2>&1 &
 OPENROSDE_HSR_LAUNCH_PID=$!
 timeout "$((OPENROSDE_HSR_CHECK_TIMEOUT * 3))" python3 "${OPENROSDE_HSR_CI_DIR}/check-ros2-robot.py" --timeout "${OPENROSDE_HSR_CHECK_TIMEOUT}" || OPENROSDE_HSR_EXIT_CODE=1
+if [ "${OPENROSDE_HSR_EXIT_CODE}" -ne 0 ]; then
+  echo "End of the log of 'ci/hsr_ros2_check.launch.xml':"
+  tail -n 80 "${OPENROSDE_HSR_LAUNCH_LOG_FILE}"
+fi
 kill -INT -- "-${OPENROSDE_HSR_LAUNCH_PID}" > /dev/null 2>&1
 for _ in $(seq 1 30); do
   kill -0 -- "-${OPENROSDE_HSR_LAUNCH_PID}" > /dev/null 2>&1 || break
   sleep 1
 done
 kill -KILL -- "-${OPENROSDE_HSR_LAUNCH_PID}" > /dev/null 2>&1
-if [ "${OPENROSDE_HSR_EXIT_CODE}" -ne 0 ]; then
-  echo "End of the log of 'ci/hsr_ros2_check.launch.xml':"
-  tail -n 80 "${OPENROSDE_HSR_LAUNCH_LOG_FILE}"
-fi
 rm -f "${OPENROSDE_HSR_LAUNCH_LOG_FILE}"
 exit "${OPENROSDE_HSR_EXIT_CODE}"
