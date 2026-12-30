@@ -10,4 +10,5 @@
 ################################################################################
 
 # Explain why the real HSR cannot be brought up from the open-source OpenRoSDE.
-echo "HSR robot bringup is not yet configured. The real HSR requires Toyota's closed-source 'tmc_*' packages, which are not available in this open-source OpenRoSDE."
+echo "Error: HSR robot bringup is not yet configured. The real HSR requires Toyota's closed-source 'tmc_*' packages, which are not available in this open-source OpenRoSDE." >&2
+exit 1
