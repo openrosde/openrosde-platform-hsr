@@ -28,6 +28,7 @@
   <exec_depend>moveit_kinematics</exec_depend>
   <exec_depend>moveit_ros_visualization</exec_depend>
   <exec_depend>nav2_bringup</exec_depend>
+  <exec_depend>nav2_rviz_plugins</exec_depend>
   <exec_depend>openrosde_launch</exec_depend>
   <exec_depend>rviz2</exec_depend>
   <exec_depend>tf2_ros</exec_depend>
