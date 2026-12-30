@@ -10,7 +10,7 @@ Platform-specific documentation for the [Toyota HSR (Human Support Robot)](https
 
 ## ⚠️ Hybrid Distribution Model
 
-The HSR platform image in OpenRoSDE is built as a **multi-stage Docker image** that combines two BSD 3-Clause Clear Licensed sources both publicly distributed by Toyota Motor Corporation:
+The HSR platform image in OpenRoSDE is built as a **multi-stage Docker image** that combines a public image of Toyota Motor Corporation with the base image of OpenRoSDE:
 
 - **Stage 1 (`hsr_binary`):** `ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest`, the WRS competition binary image that ships the full HSR ROS Noetic stack (URDF, SRDF, MoveIt configuration, navigation stack, controllers, all `tmc_*` and `hsrb_*` packages, and the WRS competition worlds).
 - **Stage 2 (main):** the OpenRoSDE base image (`openrosde-base-ros1`), which provides CUDA, ROS Noetic desktop-full, FlexBE, `wmctrl`, and the OpenRoSDE helper scripts.
@@ -21,8 +21,8 @@ Sourcing `/opt/ros/noetic/setup.bash` is sufficient, and no separate workspace o
 This approach was chosen because:
 
 - Toyota has migrated the source-code HSR stack (`hsrb_launch`, `hsrb_common`, `hsrb_moveit`, `hsrb_rosnav`, `tmc_gazebo`) to ROS 2 Humble.
-- The corresponding ROS Noetic source remains on the private `git.hsr.io` GitLab and is not publicly accessible.
-- The binary image is the only practical way to obtain a functional HSR Noetic simulator and is freely distributed by Toyota under the BSD 3-Clause Clear License.
+- The binary image holds the simulation of the HSR on ROS Noetic already built, from the public submodules of [https://github.com/hsr-project/tmc_wrs_binary](https://github.com/hsr-project/tmc_wrs_binary).
+- The driver of the real robot is not part of it, and stays on the private `git.hsr.io` GitLab.
 
 ## 🔩 Hardware Overview
 
@@ -124,18 +124,20 @@ The HSR platform image bundles third-party software whose licenses apply to the 
 
 | Component | Source | License |
 | --- | --- | --- |
-| `tmc_wrs_binary` (HSR ROS Noetic stack: URDF, SRDF, MoveIt, navigation, controllers, all `hsrb_*` and `tmc_*` packages, WRS apartment world) | `ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest`, made from [https://github.com/hsr-project/tmc_wrs_binary](https://github.com/hsr-project/tmc_wrs_binary) | [BSD 3-Clause Clear](https://spdx.org/licenses/BSD-3-Clause-Clear.html) (Toyota Motor Corporation) |
+| `tmc_wrs_binary` (HSR ROS Noetic stack: URDF, SRDF, MoveIt, navigation, controllers, all `hsrb_*` and `tmc_*` packages, WRS apartment world) | `ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest`, made from [https://github.com/hsr-project/tmc_wrs_binary](https://github.com/hsr-project/tmc_wrs_binary) | [BSD 3-Clause Clear](https://spdx.org/licenses/BSD-3-Clause-Clear.html) (Toyota Motor Corporation), apart from the parts below |
 | `hsrb_meshes` (meshes of the HSR, inside `tmc_wrs_binary`) | [https://github.com/hsr-project/hsrb_meshes](https://github.com/hsr-project/hsrb_meshes) | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) (Toyota Motor Corporation) |
+| `tmc_wrs_gazebo_worlds` (object models of the WRS apartment world, inside `tmc_wrs_binary`) | [https://github.com/hsr-project/tmc_wrs_gazebo](https://github.com/hsr-project/tmc_wrs_gazebo) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) for `person_standing` |
+| `hsrb_gazebo_plugins`, its folder `thirdparty` (plugins of Gazebo, inside `tmc_wrs_binary`) | [https://github.com/hsr-project/hsrb_gazebo_plugins](https://github.com/hsr-project/hsrb_gazebo_plugins) | Apache-2.0 (Open Source Robotics Foundation) |
+| `bio_ik`, `iris_lama`, `iris_lama_ros`, `offset_diff_drive_controller`, and the packages of `mobile-manipulator-tools` (inside `tmc_wrs_binary`) | Submodules of [https://github.com/hsr-project/tmc_wrs_binary](https://github.com/hsr-project/tmc_wrs_binary) | BSD (their authors) |
 | `tmc_wrs_docker` reference (build recipes and helpers) | [hsr-project/tmc_wrs_docker](https://github.com/hsr-project/tmc_wrs_docker) | [BSD 3-Clause Clear](https://spdx.org/licenses/BSD-3-Clause-Clear.html) (Toyota Motor Corporation) |
 | `openrosde_hsr_launch`, `openrosde_hsr_behaviors` (this repository) | [https://github.com/openrosde/openrosde-platform-hsr](https://github.com/openrosde/openrosde-platform-hsr) | [Apache-2.0](../../LICENSE) (Coarobo GK) |
 
 > [!IMPORTANT]
-> The corresponding ROS Noetic source code for the HSR stack is hosted on the private [`git.hsr.io`](https://git.hsr.io/) GitLab and is intentionally not vendored in this repository.
-> Access requires a Toyota HSR Community account.
-> The publicly distributed binary image is the only practical way to obtain a functional HSR Noetic simulator and is sufficient for the OpenRoSDE workflow.
+> The sources of the simulation are public, as the submodules of [https://github.com/hsr-project/tmc_wrs_binary](https://github.com/hsr-project/tmc_wrs_binary), and this repository holds no copy of them.
+> The driver of the real robot is on the private [`git.hsr.io`](https://git.hsr.io/) GitLab, which requires a Toyota HSR Community account.
 
 > [!WARNING]
-> `hsrb_meshes` holds the meshes of the HSR under CC BY-NC-ND 4.0, which allows neither commercial use nor derivatives.
+> `hsrb_meshes` holds the meshes of the HSR under CC BY-NC-ND 4.0, which allows no commercial use, and no sharing of a modified version.
 > The image `hsr-ros1-devel` redistributes them inside `tmc_wrs_binary`, so a commercial use of the image needs the agreement of the rights holder.
 
-The Clear BSD License of `tmc_wrs_binary` requires its notice with every redistribution in binary form, so [`NOTICE`](../../NOTICE) of this repository reproduces it for the published image `hsr-ros1-devel`.
+These licenses ask for their notices and their authors to be named wherever the image goes, so [`NOTICE`](../../NOTICE) of this repository does so for the published image `hsr-ros1-devel`.

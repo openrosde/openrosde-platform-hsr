@@ -31,7 +31,10 @@ SOFTWARE.
 
 Third-party software
 
-The image `hsr-ros1-devel`, built from `docker/hsr-ros1-devel/Dockerfile`, copies the HSR stack of ROS Noetic from the image `ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest`, made from https://github.com/hsr-project/tmc_wrs_binary by TOYOTA MOTOR CORPORATION and distributed under the Clear BSD License, whose notice follows, as its clause on redistribution in binary form requires.
+The image `hsr-ros1-devel`, built from `docker/hsr-ros1-devel/Dockerfile`, copies the HSR stack of ROS Noetic from the image `ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest`, made from https://github.com/hsr-project/tmc_wrs_binary by TOYOTA MOTOR CORPORATION.
+That stack is not under one license: most of its packages are under the Clear BSD License, while the meshes of the robot, the models of the simulated world, and some packages of other authors are under the licenses that this file names below.
+
+The packages `hsrb_*` and `tmc_*`, apart from the parts named below, are licensed under the Clear BSD License, whose notice follows, as its clause on redistribution in binary form requires.
 
 The Clear BSD License
 
@@ -66,4 +69,120 @@ LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
 OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
 DAMAGE.
 
-The same stack holds `hsrb_meshes` of TOYOTA MOTOR CORPORATION, https://github.com/hsr-project/hsrb_meshes, whose meshes are licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International Public License, https://creativecommons.org/licenses/by-nc-nd/4.0/, as its `package.xml` declares.
+Meshes of the HSR
+
+The package `hsrb_meshes` of TOYOTA MOTOR CORPORATION, https://github.com/hsr-project/hsrb_meshes, by Yoshihiro Matsuda, Toru Isobe, Kunihiro Iwamoto, and Yutaro Takagi, is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International Public License, https://creativecommons.org/licenses/by-nc-nd/4.0/, as its `LICENSE.txt` and its `package.xml` declare.
+The image holds these meshes unchanged.
+
+Models of the simulated world
+
+The package `tmc_wrs_gazebo_worlds` of TOYOTA MOTOR CORPORATION, https://github.com/hsr-project/tmc_wrs_gazebo, by Yosuke Matsusaka and Nobuyuki Matsuno, holds object models that its `README.md` puts under licenses of their own, and the image holds them unchanged:
+
+- The models `ycb_*` were converted by the authors of the package from the YCB Object and Model Set, http://ycbbenchmarks.org/, and are licensed under the Creative Commons Attribution 4.0 International License, https://creativecommons.org/licenses/by/4.0/.
+  B. Calli, A. Singh, A. Walsman, S. Srinivasa, P. Abbeel, and A. M. Dollar, "The YCB object and Model set: Towards common benchmarks for manipulation research", International Conference on Advanced Robotics (ICAR), 2015, pp. 510-517.
+- The models `wrc_*` and `trofast` are licensed under the Creative Commons Attribution 4.0 International License, https://creativecommons.org/licenses/by/4.0/.
+- The model `person_standing` by Marina Kollmitz, from https://github.com/osrf/gazebo_models, is licensed under the Creative Commons Attribution 3.0 Unported License, https://creativecommons.org/licenses/by/3.0/.
+- The photo of the floor of `wrc_ground_plane`, from https://freestocktextures.com/texture/floor-wood-oak,765.html, is dedicated to the public domain under Creative Commons Zero.
+
+Gazebo plugins
+
+The package `hsrb_gazebo_plugins`, https://github.com/hsr-project/hsrb_gazebo_plugins, holds in its folder `thirdparty` plugins of Gazebo, Copyright 2012 Open Source Robotics Foundation, licensed under the Apache License, Version 2.0, whose text is the file LICENSE.
+
+Packages of other authors
+
+The packages `loopback_robot_hardware`, `cmd_vel_controller`, and `add_odom_virtual_joints` of Yosuke Matsusaka (MID Academic Promotions, Inc.), https://github.com/devrt/mobile-manipulator-tools, are licensed under the BSD License, as each `package.xml` declares, and their repository holds no text of the license.
+
+The package `bio_ik`, https://github.com/TAMS-Group/bio_ik, is licensed under the BSD 3-Clause License, whose notice follows.
+
+BSD 3-Clause License
+
+Copyright (c) 2017, Philipp Sebastian Ruppel
+Copyright (c) 2018-20, Universität Hamburg
+
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+The library `iris_lama`, https://github.com/iris-ua/iris_lama, and the package `iris_lama_ros`, https://github.com/iris-ua/iris_lama_ros, are licensed under the BSD 3-Clause License, whose notice follows.
+
+Copyright (c) 2019-today, Eurico Farinha Pedrosa, University of Aveiro - Portugal
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+ 1. Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+ 3. Neither the name of the University of Aveiro nor the names of its
+    contributors may be used to endorse or promote products derived from
+    this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS ''AS IS''
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+The packages `offset_diff_drive_controller` and `offset_diff_drive_description`, https://github.com/devrt/offset-diff-drive-controller, are licensed under the BSD 3-Clause License, whose notice follows.
+
+BSD 3-Clause License
+
+Copyright (c) 2020, MID Academic Promotions, Inc.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+3. Neither the name of the MID Academic Promotions nor the names of its
+   contributors may be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

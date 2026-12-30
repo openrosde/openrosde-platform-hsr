@@ -12,8 +12,8 @@ ARG OPENROSDE_BASE_IMAGE=ghcr.io/openrosde/openrosde-base-ros1:main
 # Stage 1: Toyota HSR WRS binary distribution.
 # https://github.com/hsr-project/tmc_wrs_docker
 #
-# This image is publicly distributed by Toyota Motor Corporation under the BSD 3-Clause Clear License and contains the full HSR ROS Noetic stack: URDF/SRDF, MoveIt configuration, navigation stack, controllers, all 'tmc_*' and 'hsrb_*' packages, and the WRS competition worlds.
-# It is the only practical way to obtain a functional HSR Noetic simulator because Toyota has migrated the source-code stack to ROS 2 Humble and the higher-level Noetic packages remain on the private 'git.hsr.io' GitLab.
+# This image is publicly distributed by Toyota Motor Corporation, under the licenses that 'NOTICE' lists, and contains the full HSR ROS Noetic stack: URDF/SRDF, MoveIt configuration, navigation stack, controllers, all 'tmc_*' and 'hsrb_*' packages, and the WRS competition worlds.
+# It holds the simulation of the HSR on ROS Noetic already built from public sources, while Toyota has migrated the development of the stack to ROS 2 Humble.
 FROM ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest AS hsr_binary
 
 ################################################################################
