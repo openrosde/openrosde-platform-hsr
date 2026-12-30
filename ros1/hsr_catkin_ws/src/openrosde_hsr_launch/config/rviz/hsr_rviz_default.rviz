@@ -404,7 +404,7 @@ Visualization Manager:
       History Length: 1
       Name: HandForceTorque
       Queue Size: 10
-      Topic: /hsrb/wrrist_wrench
+      Topic: /hsrb/wrist_wrench/raw
       Torque Arrow Scale: 2
       Torque Color: 204; 204; 51
       Unreliable: false

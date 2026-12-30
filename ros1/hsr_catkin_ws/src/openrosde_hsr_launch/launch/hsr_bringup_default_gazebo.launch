@@ -27,8 +27,14 @@
   </include>
 
   <!-- Relay wheel odometry to the '/hsrb/odom' topic expected by the nav stack. -->
-  <node pkg="topic_tools" type="relay" name="odom_relay"
-        args="/hsrb/wheel_odom /hsrb/odom" />
+  <!-- 'offset_diff_drive_controller' gives the linear velocity along the axes of 'odom', while 'move_base' reads it along the axes of the robot, so 'transform' turns it by the heading of the robot. -->
+  <node pkg="topic_tools" type="transform" name="odom_relay"
+        args="/hsrb/offset_diff_drive_controller/odom /hsrb/odom nav_msgs/Odometry
+          'nav_msgs.msg.Odometry(header=m.header, child_frame_id=m.child_frame_id, pose=m.pose,
+            twist=geometry_msgs.msg.TwistWithCovariance(covariance=m.twist.covariance, twist=geometry_msgs.msg.Twist(angular=m.twist.twist.angular, linear=geometry_msgs.msg.Vector3(
+              x=(m.pose.pose.orientation.w ** 2 - m.pose.pose.orientation.z ** 2) * m.twist.twist.linear.x + 2 * m.pose.pose.orientation.w * m.pose.pose.orientation.z * m.twist.twist.linear.y,
+              y=(m.pose.pose.orientation.w ** 2 - m.pose.pose.orientation.z ** 2) * m.twist.twist.linear.y - 2 * m.pose.pose.orientation.w * m.pose.pose.orientation.z * m.twist.twist.linear.x))))'
+          --import nav_msgs geometry_msgs --wait-for-start" />
 
   <!-- Pre-load the SRDF on the parameter server so RViz's MotionPlanning plugin and FlexBE behaviors using 'SrdfStateToMoveit' can find '/robot_description_semantic' before MoveIt is started. -->
   <param name="robot_description_semantic"

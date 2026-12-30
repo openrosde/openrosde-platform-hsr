@@ -52,6 +52,10 @@ These names change on ROS 2, so an application that uses one of them needs the n
 | SRDF                  | Parameter `/robot_description_semantic`                                                    | Topic `/robot_description_semantic`, a latched `std_msgs/msg/String`     |
 | Action of MoveIt      | `/move_group`                                                                              | `/move_group`, which upstream names `/move_action`                       |
 
+> [!NOTE]
+> The navigation of Toyota on ROS 2 never moves the base sideways and stops within 0.25 m and 0.25 rad of its goal, while the one on ROS 1 also moves it sideways and stops within 0.1 m and 0.1 rad.
+> The base itself still takes a sideways velocity on `/omni_base_controller/cmd_vel`.
+
 ## 🎮 Gazebo Simulation
 
 Open the `tmux` session of the simulation, whose panes start the bringup, RViz, the navigation, and MoveIt, each after a key press:
