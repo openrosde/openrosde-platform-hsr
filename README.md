@@ -12,9 +12,9 @@ It is an extension that OpenRoSDE finds by name once it is cloned into `extensio
 
 ## 🤖 Robot Platform
 
-| Platform | Robot                                                              | ROS          | Documentation                                              |
-| -------- | ------------------------------------------------------------------ | ------------ | ---------------------------------------------------------- |
-| `hsr`    | [Toyota HSR (Human Support Robot)](https://github.com/hsr-project) | ROS 1 Noetic | [docs/robot-platforms/hsr.md](docs/robot-platforms/hsr.md) |
+| Platform   | Robot                                                              | ROS          | Documentation                                                        |
+| ---------- | ------------------------------------------------------------------ | ------------ | -------------------------------------------------------------------- |
+| `hsr-ros1` | [Toyota HSR (Human Support Robot)](https://github.com/hsr-project) | ROS 1 Noetic | [docs/robot-platforms/hsr-ros1.md](docs/robot-platforms/hsr-ros1.md) |
 
 ## 🚀 Quick Start
 
@@ -34,7 +34,7 @@ It is an extension that OpenRoSDE finds by name once it is cloned into `extensio
 3. Switch to the platform, which also clones the Git submodules of every extension and applies their patches:
 
     ```shell
-    bash ./SWITCH-ROBOT-PLATFORM.bash hsr
+    bash ./SWITCH-ROBOT-PLATFORM.bash hsr-ros1
     ```
 
 4. Pull or build the Docker images, then run the container and build the Catkin workspaces:
@@ -58,14 +58,13 @@ Update the platform with `git -C extensions/openrosde-platform-hsr pull`, then `
 
 | Path                                        | Content                                                                                                                        |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `env/hsr.env`                               | Default setup of the platform, which `bash ./SWITCH-ROBOT-PLATFORM.bash hsr` copies to `.env.custom` of the core.              |
-| `docker/hsr-devel/Dockerfile`               | Platform image `hsr-devel`, built on the image `openrosde-base` of the core.                                                   |
-| `docker/docker-compose-hsr.yaml`            | Docker Compose overlay of the platform.                                                                                        |
-| `ros/hsr_catkin_ws/`                        | Catkin workspace with `openrosde_hsr_launch` and `openrosde_hsr_behaviors`.                                                    |
-| `tmux/hsr.panes`                            | Panes of the `tmux` sessions of the platform.                                                                                  |
-| `terminator/hsr.config`                     | Terminator layouts of the platform, until `tmux` replaces them.                                                                |
-| `scripts/hsr/`                              | Script that `BRINGUP-ROS-ROBOT.bash` of the core calls, which explains that the real HSR cannot be brought up from OpenRoSDE.  |
-| `docs/robot-platforms/hsr.md`               | Documentation of the platform.                                                                                                 |
+| `env/hsr-ros1.env`                          | Default setup of the platform, which `bash ./SWITCH-ROBOT-PLATFORM.bash hsr-ros1` copies to `.env.custom` of the core.         |
+| `docker/hsr-ros1-devel/Dockerfile`          | Platform image `hsr-ros1-devel`, built on the image `openrosde-base-ros1` of the core.                                         |
+| `docker/docker-compose-hsr-ros1.yaml`       | Docker Compose overlay of the platform.                                                                                        |
+| `ros1/hsr_catkin_ws/`                       | Catkin workspace with `openrosde_hsr_launch` and `openrosde_hsr_behaviors`.                                                    |
+| `tmux/hsr-ros1.panes`                       | Panes of the `tmux` sessions of the platform.                                                                                  |
+| `scripts/hsr-ros1/`                         | Script that `BRINGUP-ROS-ROBOT.bash` of the core calls, which explains that the real HSR cannot be brought up from OpenRoSDE.  |
+| `docs/robot-platforms/hsr-ros1.md`          | Documentation of the platform.                                                                                                 |
 | `.github/workflows/test-with-openrosde.yml` | Workflow that tests this platform with the core of OpenRoSDE, as [Continuous Integration](#-continuous-integration) describes. |
 | `LICENSE`                                   | Text of the Apache License 2.0.                                                                                                |
 | `NOTICE`                                    | MIT notice of the earlier code and notices of third-party software.                                                            |
@@ -74,26 +73,26 @@ The layout is the one of the core, which the [Extensions](https://github.com/ope
 
 ## 📖 Documentation
 
-| Document                                                                             | Description                                                               |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
-| [Robot Platforms / HSR](docs/robot-platforms/hsr.md)                                 | Toyota HSR (Human Support Robot) configuration, simulation, and operation |
-| [`openrosde_hsr_launch`](ros/hsr_catkin_ws/src/openrosde_hsr_launch/README.md)       | Launch files of the platform                                              |
-| [`openrosde_hsr_behaviors`](ros/hsr_catkin_ws/src/openrosde_hsr_behaviors/README.md) | FlexBE behaviors of the platform                                          |
-| [Basic Usage](https://github.com/openrosde/openrosde/blob/dev/docs/basic-usage.md)   | Full setup guide of the core of OpenRoSDE                                 |
-| [Extensions](https://github.com/openrosde/openrosde/blob/dev/docs/extensions.md)     | How OpenRoSDE finds the files of a cloned extension and tests it          |
+| Document                                                                              | Description                                                               |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [Robot Platforms / HSR](docs/robot-platforms/hsr-ros1.md)                             | Toyota HSR (Human Support Robot) configuration, simulation, and operation |
+| [`openrosde_hsr_launch`](ros1/hsr_catkin_ws/src/openrosde_hsr_launch/README.md)       | Launch files of the platform                                              |
+| [`openrosde_hsr_behaviors`](ros1/hsr_catkin_ws/src/openrosde_hsr_behaviors/README.md) | FlexBE behaviors of the platform                                          |
+| [Basic Usage](https://github.com/openrosde/openrosde/blob/dev/docs/basic-usage.md)    | Full setup guide of the core of OpenRoSDE                                 |
+| [Extensions](https://github.com/openrosde/openrosde/blob/dev/docs/extensions.md)      | How OpenRoSDE finds the files of a cloned extension and tests it          |
 
 ## 🧪 Continuous Integration
 
 `.github/workflows/test-with-openrosde.yml` runs on every push to `dev` or `main`, on every pull request, and by hand (`workflow_dispatch`).
 It calls the reusable workflow `extension.yml` of the core, `openrosde/openrosde/.github/workflows/extension.yml@dev` with `core-ref: dev`, which publishes nothing:
 
-- It checks out the core on `dev` and clones the public extensions that `gitlab-ci/extensions.repos` of the core pins.
+- It checks out the core on `dev` and clones the public extensions that `ci/extensions.repos` of the core pins.
 - It checks out the commit under test in place of the pinned clone of this platform, so that a pull request from a fork is tested too.
 - It tests only the setups that activate this platform, and builds the image of the platform locally on the published images of the core.
 - It builds the Catkin workspaces in that image, then checks every launch entry point of the panes in a container with no network.
 - It also checks that no script of the CI can move a robot, and that the meshes of the workspaces convert into valid GLB files.
 
-The CI of the core of OpenRoSDE tests this platform at the commit that `gitlab-ci/extensions.repos` of the core pins: it builds or reuses the image `ghcr.io/openrosde/hsr-devel`, builds the Catkin workspaces in it, and checks every launch entry point of the panes.
+The CI of the core of OpenRoSDE tests this platform at the commit that `ci/extensions.repos` of the core pins: it builds or reuses the image `ghcr.io/openrosde/hsr-ros1-devel`, builds the Catkin workspaces in it, and checks every launch entry point of the panes.
 It publishes the image as `dev` or `main` from those branches of the core, and under the tag of a release of the core, such as `v3.0.0`.
 
 This platform holds no `ci/check-in-container.bash` of its own.
@@ -141,18 +140,18 @@ See [`LICENSE`](LICENSE) for the license, and [`NOTICE`](NOTICE) for the MIT not
 ## 📜 Third-Party Software
 
 This repository holds no third-party code.
-The image `hsr-devel` and the Catkin workspace bring the third-party software below, each under its own license, as [`NOTICE`](NOTICE) records.
+The image `hsr-ros1-devel` and the Catkin workspace bring the third-party software below, each under its own license, as [`NOTICE`](NOTICE) records.
 
-| Component                                                                                                                                                                    | Source                                                                                                                                            | License                                                                                            |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `tmc_wrs_binary`: the HSR stack of ROS Noetic with its URDF, SRDF, MoveIt configuration, navigation, controllers, `hsrb_*` and `tmc_*` packages, and the WRS apartment world | First stage of the image `hsr-devel`, `ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest`, made from https://github.com/hsr-project/tmc_wrs_binary | [BSD-3-Clause-Clear](https://spdx.org/licenses/BSD-3-Clause-Clear.html) (TOYOTA MOTOR CORPORATION) |
-| `hsrb_meshes`: the meshes of the HSR                                                                                                                                         | Inside `tmc_wrs_binary`, from https://github.com/hsr-project/hsrb_meshes                                                                          | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) (TOYOTA MOTOR CORPORATION)   |
-| ROS Noetic, Gazebo, FlexBE, and the other packages of the image `openrosde-base`                                                                                             | The core of OpenRoSDE, https://github.com/openrosde/openrosde                                                                                     | Per upstream, such as BSD, Apache-2.0, or MIT                                                      |
+| Component                                                                                                                                                                    | Source                                                                                                                                                 | License                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `tmc_wrs_binary`: the HSR stack of ROS Noetic with its URDF, SRDF, MoveIt configuration, navigation, controllers, `hsrb_*` and `tmc_*` packages, and the WRS apartment world | First stage of the image `hsr-ros1-devel`, `ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest`, made from https://github.com/hsr-project/tmc_wrs_binary | [BSD-3-Clause-Clear](https://spdx.org/licenses/BSD-3-Clause-Clear.html) (TOYOTA MOTOR CORPORATION) |
+| `hsrb_meshes`: the meshes of the HSR                                                                                                                                         | Inside `tmc_wrs_binary`, from https://github.com/hsr-project/hsrb_meshes                                                                               | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) (TOYOTA MOTOR CORPORATION)   |
+| ROS Noetic, Gazebo, FlexBE, and the other packages of the image `openrosde-base-ros1`                                                                                        | The core of OpenRoSDE, https://github.com/openrosde/openrosde                                                                                          | Per upstream, such as BSD, Apache-2.0, or MIT                                                      |
 
 > [!WARNING]
 > The meshes of the HSR in `hsrb_meshes` are licensed under CC BY-NC-ND 4.0, which allows neither commercial use nor derivatives.
-> The image `hsr-devel` redistributes them inside `tmc_wrs_binary`, so a commercial use of the image needs the agreement of the rights holder.
+> The image `hsr-ros1-devel` redistributes them inside `tmc_wrs_binary`, so a commercial use of the image needs the agreement of the rights holder.
 
 > [!IMPORTANT]
-> The image `hsr-devel` redistributes the binaries of `tmc_wrs_binary` under the Clear BSD License, whose notice `NOTICE` reproduces, as the license requires.
+> The image `hsr-ros1-devel` redistributes the binaries of `tmc_wrs_binary` under the Clear BSD License, whose notice `NOTICE` reproduces, as the license requires.
 > Keep `NOTICE` with any copy of the image.

@@ -31,7 +31,7 @@ SOFTWARE.
 
 Third-party software
 
-The image `hsr-devel`, built from `docker/hsr-devel/Dockerfile`, copies the HSR stack of ROS Noetic from the image `ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest`, made from https://github.com/hsr-project/tmc_wrs_binary by TOYOTA MOTOR CORPORATION and distributed under the Clear BSD License, whose notice follows, as its clause on redistribution in binary form requires.
+The image `hsr-ros1-devel`, built from `docker/hsr-ros1-devel/Dockerfile`, copies the HSR stack of ROS Noetic from the image `ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest`, made from https://github.com/hsr-project/tmc_wrs_binary by TOYOTA MOTOR CORPORATION and distributed under the Clear BSD License, whose notice follows, as its clause on redistribution in binary form requires.
 
 The Clear BSD License
 

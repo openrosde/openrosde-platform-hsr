@@ -36,7 +36,6 @@ To start the same Gazebo stack in the `tmux` session of the platform:
 bash ./RUN-TMUX-SESSION.bash #[docker-project] default-gazebo
 ```
 
-The Terminator layout of earlier releases still opens with `bash ./RUN-TERMINATOR-TERMINAL.bash #[docker-project] default-gazebo`.
 
 ## Real Robot
 

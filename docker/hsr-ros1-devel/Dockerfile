@@ -5,7 +5,7 @@
 
 # Global build argument used by the second 'FROM' stage below.
 # It must be declared before any 'FROM' so buildkit treats it as a global ARG.
-ARG OPENROSDE_BASE_IMAGE=ghcr.io/openrosde/openrosde-base:main
+ARG OPENROSDE_BASE_IMAGE=ghcr.io/openrosde/openrosde-base-ros1:main
 
 ################################################################################
 
@@ -23,7 +23,7 @@ FROM ${OPENROSDE_BASE_IMAGE}
 
 ################################################################################
 
-# Copy the additional ROS packages (tmc_*, hsrb_*) from Toyota's binary image into the existing '/opt/ros/noetic' tree without clobbering 'openrosde-base' files.
+# Copy the additional ROS packages (tmc_*, hsrb_*) from Toyota's binary image into the existing '/opt/ros/noetic' tree without clobbering 'openrosde-base-ros1' files.
 # The binary image builds these packages as a catkin workspace with '--cmake-args -DCMAKE_INSTALL_PREFIX=/opt/ros/noetic', so they live directly under '/opt/ros/noetic' and are available as soon as that setup.bash is sourced.
 # No separate workspace overlay is needed.
 COPY --from=hsr_binary /opt/ros/noetic /tmp/hsr_ros_overlay
@@ -34,7 +34,7 @@ RUN cp -rn /tmp/hsr_ros_overlay/share/. /opt/ros/noetic/share/ \
   && rm -rf /tmp/hsr_ros_overlay
 
 # Install additional runtime dependencies required by the HSR Gazebo bringup.
-# 'ros-noetic-desktop-full' (installed by 'openrosde-base') already provides 'gazebo_ros', 'xacro', 'rviz', 'robot_state_publisher', and 'joint_state_publisher'.
+# 'ros-noetic-desktop-full' (installed by 'openrosde-base-ros1') already provides 'gazebo_ros', 'xacro', 'rviz', 'robot_state_publisher', and 'joint_state_publisher'.
 # 'ros-noetic-gazebo-ros-control' wires Gazebo simulated joints to 'controller_manager'.
 # 'ros-noetic-joint-state-controller' and 'ros-noetic-joint-trajectory-controller' provide the controllers loaded by 'hsrb_gazebo_bringup' (arm, head, gripper, base).
 # 'ros-noetic-joint-state-publisher-gui' provides an interactive sliders panel to drive the URDF in RViz.
@@ -52,7 +52,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ################################################################################
 
 # Set the platform identifier as an environment variable.
-ARG OPENROSDE_ROBOT_PLATFORM=hsr
+ARG OPENROSDE_ROBOT_PLATFORM=hsr-ros1
 ENV OPENROSDE_ROBOT_PLATFORM=${OPENROSDE_ROBOT_PLATFORM}
 
 # Pass variables for version traceability.

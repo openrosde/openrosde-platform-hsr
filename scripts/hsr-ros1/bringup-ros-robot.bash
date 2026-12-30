@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# This script explains why the real HSR robot cannot be brought up, as 'BRINGUP-ROS-ROBOT.bash' calls it when 'hsr' is the active platform.
+# This script explains why the real HSR robot cannot be brought up, as 'BRINGUP-ROS-ROBOT.bash' calls it when 'hsr-ros1' is the active platform.
 # It runs with every 'OPENROSDE_*' variable exported by 'scripts/load-openrosde-env.bash'.
 #
-# Usage: bash ./scripts/hsr/bringup-ros-robot.bash <rosmaster-hostname>
+# Usage: bash ./scripts/hsr-ros1/bringup-ros-robot.bash <rosmaster-hostname>
 #
 # <rosmaster-hostname>: Host name or IP address of the ROS master via 'ROS_MASTER_URI=http://<rosmaster-hostname>:11311'.
 

@@ -13,7 +13,7 @@ Platform-specific documentation for the [Toyota HSR (Human Support Robot)](https
 The HSR platform image in OpenRoSDE is built as a **multi-stage Docker image** that combines two BSD 3-Clause Clear Licensed sources both publicly distributed by Toyota Motor Corporation:
 
 - **Stage 1 (`hsr_binary`):** `ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest`, the WRS competition binary image that ships the full HSR ROS Noetic stack (URDF, SRDF, MoveIt configuration, navigation stack, controllers, all `tmc_*` and `hsrb_*` packages, and the WRS competition worlds).
-- **Stage 2 (main):** the OpenRoSDE base image (`openrosde-base`), which provides CUDA, ROS Noetic desktop-full, FlexBE, `wmctrl`, and the OpenRoSDE helper scripts.
+- **Stage 2 (main):** the OpenRoSDE base image (`openrosde-base-ros1`), which provides CUDA, ROS Noetic desktop-full, FlexBE, `wmctrl`, and the OpenRoSDE helper scripts.
 
 The build COPY-merges the additional `/opt/ros/noetic/` entries (HSR-specific packages built with `--cmake-args -DCMAKE_INSTALL_PREFIX=/opt/ros/noetic`) from the binary image into the OpenRoSDE base without clobbering any existing files.
 Sourcing `/opt/ros/noetic/setup.bash` is sufficient, and no separate workspace overlay is needed.
@@ -40,14 +40,14 @@ Clone this platform into `extensions/` of the core of OpenRoSDE, then switch to 
 
 ```shell
 git clone https://github.com/openrosde/openrosde-platform-hsr.git extensions/openrosde-platform-hsr
-bash ./SWITCH-ROBOT-PLATFORM.bash hsr
+bash ./SWITCH-ROBOT-PLATFORM.bash hsr-ros1
 ```
 
 > [!NOTE]
-> The switch creates the `.env.custom` file of the core with the Toyota HSR configuration of `env/hsr.env`, then clones the Git submodules of every extension and applies their patches.
+> The switch creates the `.env.custom` file of the core with the Toyota HSR configuration of `env/hsr-ros1.env`, then clones the Git submodules of every extension and applies their patches.
 
 > [!IMPORTANT]
-> The first build of `hsr-devel` downloads `ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest` (several GB).
+> The first build of `hsr-ros1-devel` downloads `ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest` (several GB).
 > Ensure a stable, high-speed internet connection.
 
 ## 🌐 Network Configuration
@@ -61,7 +61,7 @@ The Toyota HSR robot uses mDNS host names for network discovery.
 To connect to the real robot, update the ROS master hostname in `.env.custom`:
 
 ```shell
-OPENROSDE_ROS_MASTER_HOSTNAME=hsrb.local
+OPENROSDE_ROS_REMOTE_HOSTNAME=hsrb.local
 ```
 
 ## 🚀 Gazebo Simulation
@@ -72,7 +72,6 @@ Start the Toyota HSR Gazebo simulation using the `tmux` session of the platform:
 bash ./RUN-TMUX-SESSION.bash #[docker-project] default-gazebo
 ```
 
-The Terminator layout of earlier releases still opens with `bash ./RUN-TERMINATOR-TERMINAL.bash #[docker-project] default-gazebo`.
 
 Or start the launch files manually in the Docker container:
 
@@ -137,6 +136,6 @@ The HSR platform image bundles third-party software whose licenses apply to the 
 
 > [!WARNING]
 > `hsrb_meshes` holds the meshes of the HSR under CC BY-NC-ND 4.0, which allows neither commercial use nor derivatives.
-> The image `hsr-devel` redistributes them inside `tmc_wrs_binary`, so a commercial use of the image needs the agreement of the rights holder.
+> The image `hsr-ros1-devel` redistributes them inside `tmc_wrs_binary`, so a commercial use of the image needs the agreement of the rights holder.
 
-The Clear BSD License of `tmc_wrs_binary` requires its notice with every redistribution in binary form, so [`NOTICE`](../../NOTICE) of this repository reproduces it for the published image `hsr-devel`.
+The Clear BSD License of `tmc_wrs_binary` requires its notice with every redistribution in binary form, so [`NOTICE`](../../NOTICE) of this repository reproduces it for the published image `hsr-ros1-devel`.
