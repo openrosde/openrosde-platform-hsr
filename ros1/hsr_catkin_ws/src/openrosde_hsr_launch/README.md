@@ -38,6 +38,9 @@ bash ./RUN-TMUX-SESSION.bash "${USER}" default-gazebo
 
 ## Real Robot
 
+> [!CAUTION]
+> MoveIt moves the robot that it finds, so keep a person by the emergency stop.
+
 Real robot bringup is not configured: Toyota's `tmc_wrs_binary` image only ships the simulation stack.
 The real HSR driver is hosted on the private `git.hsr.io` GitLab and requires a Toyota HSR Community account.
 
@@ -59,3 +62,6 @@ roslaunch openrosde_launch flexbe_app_default.launch
 ```
 
 Load the `HSR Example Behavior` behavior in the FlexBE App and press **Start**.
+
+> [!WARNING]
+> The behavior drives the robot as soon as it starts, to fixed positions of the simulated apartment, so never start it with another map, and start it on the real robot only with a person beside it.
