@@ -1,0 +1,31 @@
+diff --git a/tmc_launch_ros_utils/tmc_launch_ros_utils/ros2_control.py b/tmc_launch_ros_utils/tmc_launch_ros_utils/ros2_control.py
+index 5809bec..f7d295c 100644
+--- a/tmc_launch_ros_utils/tmc_launch_ros_utils/ros2_control.py
++++ b/tmc_launch_ros_utils/tmc_launch_ros_utils/ros2_control.py
+@@ -24,7 +24,7 @@
+ # LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ # OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
+ # DAMAGE.
+-from typing import Union
++from typing import Sequence, Union
+ 
+ from launch.action import Action
+ from launch.actions import (
+@@ -39,13 +39,15 @@ from launch_ros.actions import Node
+ 
+ def create_spawner_node(controller_name: Union[str, Substitution],
+                         namespace: Union[str, Substitution] = '',
+-                        period: Union[float, Substitution] = 0.0) -> TimerAction:
++                        period: Union[float, Substitution] = 0.0,
++                        parameter_files: Sequence[Union[str, Substitution]] = ()) -> TimerAction:
+     manager_name = namespace + '/controller_manager'
++    parameter_arguments = [argument for file in parameter_files for argument in ('--param-file', file)]
+     node = Node(package='controller_manager',
+                 executable='spawner',
+                 arguments=[controller_name,
+                            '--controller-manager', manager_name,
+-                           '--controller-manager-timeout', '120'])
++                           '--controller-manager-timeout', '120'] + parameter_arguments)
+     return TimerAction(period=period, actions=[node])
+ 
+ 

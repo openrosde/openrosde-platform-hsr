@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- https://github.com/hsr-project/hsrb_simulator/tree/jazzy -->
+  <!-- Upstream default: $(find-pkg-share hsrb_gazebo_bringup)/launch/hsrb_gazebo_bringup.launch.py -->
+
+  <!-- Gazebo simulation arguments. -->
+  <arg name="gui" default="true" description="Open the window of Gazebo, or else run its server alone" />
+  <arg name="gazebo_world" default="$(find-pkg-share tmc_gazebo_worlds)/worlds/apartment.world" />
+
+  <!-- Initial position of the robot in the world. -->
+  <!-- The default is a free spot in the middle of the apartment, since the origin of that world is inside the corner of its walls. -->
+  <arg name="x_pos" default="6.0" />
+  <arg name="y_pos" default="4.5" />
+  <arg name="yaw" default="0.0" />
+
+  <!-- Let Gazebo find the models of the upstream worlds. -->
+  <append_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share tmc_gazebo_worlds)/models" />
+
+  <!-- Start Gazebo with the HSR-B, its controllers, its sensors, and its odometry. -->
+  <!-- The upstream launch file passes the name of the world to the command line of Gazebo, which then takes the options of its server too. -->
+  <let name="gazebo_options" value="" if="$(var gui)" />
+  <let name="gazebo_options" value="-s --headless-rendering " unless="$(var gui)" />
+  <include file="$(find-pkg-share hsrb_gazebo_bringup)/launch/hsrb_gazebo_bringup.launch.py">
+    <arg name="world_file_name" value="$(var gazebo_options)$(var gazebo_world)" />
+    <arg name="robot_pos_x" value="$(var x_pos)" />
+    <arg name="robot_pos_y" value="$(var y_pos)" />
+    <arg name="robot_rpy_Y" value="$(var yaw)" />
+    <arg name="gazebo_visualization" value="False" />
+  </include>
+
+  <!-- Maximize the Gazebo window after it opens. -->
+  <executable cmd="$(find-pkg-prefix openrosde_launch)/lib/openrosde_launch/maximize-app-window.bash Gazebo" if="$(var gui)" />
+
+</launch>

@@ -1,0 +1,182 @@
+diff --git a/tmc_realtime_controllers/include/tmc_realtime_controllers/motion_command_limiter_controller.hpp b/tmc_realtime_controllers/include/tmc_realtime_controllers/motion_command_limiter_controller.hpp
+index c4d1f5c..31d48b1 100644
+--- a/tmc_realtime_controllers/include/tmc_realtime_controllers/motion_command_limiter_controller.hpp
++++ b/tmc_realtime_controllers/include/tmc_realtime_controllers/motion_command_limiter_controller.hpp
+@@ -84,7 +84,7 @@ class MotionCommandLimiter {
+                 const std::vector<hardware_interface::LoanedCommandInterface>& command_interfaces,
+                 const std::vector<hardware_interface::LoanedStateInterface>& state_interfaces);
+ 
+-  std::vector<hardware_interface::CommandInterface> export_reference_interfaces(const std::string& node_name);
++  std::vector<hardware_interface::CommandInterface::SharedPtr> export_reference_interfaces(const std::string& node_name);
+ 
+   bool update_and_write_commands(const rclcpp_lifecycle::LifecycleNode::SharedPtr& node,
+                                  const rclcpp::Duration& period,
+@@ -122,6 +122,11 @@ class MotionCommandLimiter {
+   double command_position_;
+   double command_velocity_;
+ 
++  // References that a chained controller writes, and that are read before each update
++  hardware_interface::CommandInterface::SharedPtr position_reference_;
++  hardware_interface::CommandInterface::SharedPtr velocity_reference_;
++  hardware_interface::CommandInterface::SharedPtr control_mode_reference_;
++
+   Config config_;
+ 
+   double control_mode_value_;
+@@ -159,7 +164,7 @@ class MotionCommandLimiterController : public controller_interface::ChainableCon
+   controller_interface::CallbackReturn on_deactivate(const rclcpp_lifecycle::State& previous_state) override;
+ 
+  protected:
+-  std::vector<hardware_interface::CommandInterface> on_export_reference_interfaces() override;
++  std::vector<hardware_interface::CommandInterface::SharedPtr> on_export_reference_interfaces_list() override;
+ 
+   controller_interface::return_type update_and_write_commands(const rclcpp::Time& time,
+                                                               const rclcpp::Duration& period) override;
+diff --git a/tmc_realtime_controllers/src/tmc_realtime_controllers/exxx_drive_mode_controller.cpp b/tmc_realtime_controllers/src/tmc_realtime_controllers/exxx_drive_mode_controller.cpp
+index f52df55..8bc8011 100644
+--- a/tmc_realtime_controllers/src/tmc_realtime_controllers/exxx_drive_mode_controller.cpp
++++ b/tmc_realtime_controllers/src/tmc_realtime_controllers/exxx_drive_mode_controller.cpp
+@@ -108,10 +108,10 @@ controller_interface::return_type ExxxDriveModeController::update(const rclcpp::
+ 
+   // Publish drive_mode at the specified interval
+   if ((time.seconds() - last_published_time_.seconds()) >= expected_publish_time_) {
+-    if (publisher_->trylock()) {
+-      tmc_control_msgs::msg::JointExxxDriveMode& msg = publisher_->msg_;
++    if (publisher_->can_publish()) {
++      tmc_control_msgs::msg::JointExxxDriveMode msg;
+       msg.drive_modes = drive_modes;
+-      publisher_->unlockAndPublish();
++      publisher_->try_publish(msg);
+       last_published_time_ = time;
+     }
+   }
+diff --git a/tmc_realtime_controllers/src/tmc_realtime_controllers/motion_command_limiter_controller.cpp b/tmc_realtime_controllers/src/tmc_realtime_controllers/motion_command_limiter_controller.cpp
+index d2815c7..bd663d7 100644
+--- a/tmc_realtime_controllers/src/tmc_realtime_controllers/motion_command_limiter_controller.cpp
++++ b/tmc_realtime_controllers/src/tmc_realtime_controllers/motion_command_limiter_controller.cpp
+@@ -29,6 +29,7 @@ DAMAGE.
+ #include <tmc_realtime_controllers/motion_command_limiter_controller.hpp>
+ 
+ #include <algorithm>
++#include <cmath>
+ #include <limits>
+ #include <memory>
+ 
+@@ -44,6 +45,18 @@ DAMAGE.
+ 
+ namespace {
+ 
++// Read what a chained controller commands, and keep the last value while there is no new one
++void ReadReference(const hardware_interface::CommandInterface::SharedPtr& reference, double& value) {
++  if (!reference) {
++    return;
++  }
++  const auto command = reference->get_optional();
++  if (command && std::isfinite(command.value())) {
++    value = command.value();
++  }
++}
++
++
+ template<typename T>
+ bool GetIndex(const rclcpp::Logger& logger,
+               const std::vector<T>& interfaces,
+@@ -209,23 +222,36 @@ bool MotionCommandLimiter::activate(const rclcpp::Logger& logger,
+   previous_command_velocity_ = GetStateInterfaceValue(state_interfaces[state_velocity_index_]);
+   command_position_ = previous_command_position_;
+   command_velocity_ = previous_command_velocity_;
++  if (position_reference_) {
++    static_cast<void>(position_reference_->set_value(command_position_));
++  }
++  if (velocity_reference_) {
++    static_cast<void>(velocity_reference_->set_value(command_velocity_));
++  }
+   return true;
+ }
+ 
+-std::vector<hardware_interface::CommandInterface> MotionCommandLimiter::export_reference_interfaces(
++std::vector<hardware_interface::CommandInterface::SharedPtr> MotionCommandLimiter::export_reference_interfaces(
+     const std::string& node_name) {
+-  std::vector<hardware_interface::CommandInterface> interfaces;
++  std::vector<hardware_interface::CommandInterface::SharedPtr> interfaces;
++  const auto create_reference = [&](const std::string& interface_name, double value) {
++    hardware_interface::InterfaceInfo info;
++    info.name = interface_namespace_ + interface_name;
++    info.data_type = "double";
++    auto reference = std::make_shared<hardware_interface::CommandInterface>(
++        hardware_interface::InterfaceDescription(node_name, info));
++    static_cast<void>(reference->set_value(value));
++    interfaces.push_back(reference);
++    return reference;
++  };
+   if (config_.use_command_position || config_.control_mode_switching) {
+-    interfaces.emplace_back(hardware_interface::CommandInterface(
+-        node_name, interface_namespace_ + hardware_interface::HW_IF_POSITION, &command_position_));
++    position_reference_ = create_reference(hardware_interface::HW_IF_POSITION, command_position_);
+   }
+   if (config_.use_command_velocity || config_.control_mode_switching) {
+-    interfaces.emplace_back(hardware_interface::CommandInterface(
+-        node_name, interface_namespace_ + hardware_interface::HW_IF_VELOCITY, &command_velocity_));
++    velocity_reference_ = create_reference(hardware_interface::HW_IF_VELOCITY, command_velocity_);
+   }
+   if (config_.control_mode_switching) {
+-    interfaces.emplace_back(hardware_interface::CommandInterface(
+-        node_name, interface_namespace_ + config_.control_mode_interface_name, &control_mode_value_));
++    control_mode_reference_ = create_reference(config_.control_mode_interface_name, control_mode_value_);
+   }
+ 
+   return interfaces;
+@@ -236,6 +262,10 @@ bool MotionCommandLimiter::update_and_write_commands(
+     const rclcpp::Duration& period,
+     std::vector<hardware_interface::LoanedCommandInterface>& command_interfaces,
+     const std::vector<hardware_interface::LoanedStateInterface>& state_interfaces) {
++  ReadReference(position_reference_, command_position_);
++  ReadReference(velocity_reference_, command_velocity_);
++  ReadReference(control_mode_reference_, control_mode_value_);
++
+   const auto velocity_limit_ptr = velocity_limit_buffer_.readFromRT();
+   if (!velocity_limit_ptr) {
+     RCLCPP_ERROR_THROTTLE(node->get_logger(), *node->get_clock(), 1000, "Failed to read velocity_limit");
+@@ -439,15 +469,14 @@ controller_interface::CallbackReturn MotionCommandLimiterController::on_deactiva
+   return controller_interface::CallbackReturn::SUCCESS;
+ }
+ 
+-std::vector<hardware_interface::CommandInterface> MotionCommandLimiterController::on_export_reference_interfaces() {
+-  std::vector<hardware_interface::CommandInterface> interfaces;
++std::vector<hardware_interface::CommandInterface::SharedPtr>
++MotionCommandLimiterController::on_export_reference_interfaces_list() {
++  std::vector<hardware_interface::CommandInterface::SharedPtr> interfaces;
+   for (auto& limiter : limiters_) {
+     // The name needs to be set to get_node()->get_name().
+     auto ifs = limiter->export_reference_interfaces(get_node()->get_name());
+     std::move(ifs.begin(), ifs.end(), std::back_inserter(interfaces));
+   }
+-  // The sizes of reference_interfaces_ and interfaces must match.
+-  reference_interfaces_.resize(interfaces.size(), std::numeric_limits<double>::quiet_NaN());
+   return interfaces;
+ }
+ 
+diff --git a/tmc_realtime_controllers/src/tmc_realtime_controllers/servo_state_broadcaster.cpp b/tmc_realtime_controllers/src/tmc_realtime_controllers/servo_state_broadcaster.cpp
+index 6d90ee5..a0dfcac 100644
+--- a/tmc_realtime_controllers/src/tmc_realtime_controllers/servo_state_broadcaster.cpp
++++ b/tmc_realtime_controllers/src/tmc_realtime_controllers/servo_state_broadcaster.cpp
+@@ -123,8 +123,8 @@ rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn ServoS
+ controller_interface::return_type ServoStateBroadcaster::update(const rclcpp::Time& time,
+                                                                 const rclcpp::Duration& period) {
+   if (fabs(time.seconds() - last_published_time_) >= expected_publish_time_) {
+-    if (publisher_->trylock()) {
+-      tmc_control_msgs::msg::ServoState& msg = publisher_->msg_;
++    if (publisher_->can_publish()) {
++      tmc_control_msgs::msg::ServoState msg;
+       msg.header.stamp = time;
+       msg.name.clear();
+       msg.current_drive_mode.clear();
+@@ -171,7 +171,7 @@ controller_interface::return_type ServoStateBroadcaster::update(const rclcpp::Ti
+         msg.error_status.push_back(
+           GetStateInterfaceValue(state_interfaces_[state_error_status_index_[i].value()]));
+       }
+-      publisher_->unlockAndPublish();
++      publisher_->try_publish(msg);
+       last_published_time_ += expected_publish_time_;
+     }
+   }

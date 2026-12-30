@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- https://github.com/hsr-project/hsrb_moveit/tree/jazzy -->
+  <!-- Upstream default: $(find-pkg-share hsrb_moveit_config)/launch/hsrb_demo.launch.py -->
+
+  <!-- 'environment' is 'gazebo' for the simulated robot, whose clock is that of the simulation, or 'realworld' for the real one. -->
+  <arg name="environment" description="Robot to work with">
+    <choice value="gazebo" />
+    <choice value="realworld" />
+  </arg>
+  <let name="use_sim_time" value="false" />
+  <let name="use_sim_time" value="true" if="$(eval '\'$(var environment)\' == \'gazebo\'')" />
+
+  <!-- Start 'move_group' without RViz, which has its own launch file. -->
+  <!-- The action '/move_group' keeps the name that it has on ROS 1, while MoveIt 2 names it '/move_action'. -->
+  <!-- 'move_group' publishes the SRDF on '/robot_description_semantic', from which RViz and the FlexBE behaviors read it. -->
+  <group>
+    <set_parameter name="publish_robot_description_semantic" value="true" />
+    <set_remap from="move_action" to="move_group" />
+    <include file="$(find-pkg-share hsrb_moveit_config)/launch/hsrb_demo.launch.py">
+      <arg name="use_sim_time" value="$(var use_sim_time)" />
+      <arg name="use_rviz" value="false" />
+    </include>
+  </group>
+
+  <!-- Fix the frame 'world' to 'odom', as the upstream launch file does with the arguments of Jazzy, which Lyrical refuses, so its own 'static_transform_publisher' stops with an error. -->
+  <node pkg="tf2_ros" exec="static_transform_publisher" name="world_transform_publisher" args="--frame-id odom --child-frame-id world">
+    <param name="use_sim_time" value="$(var use_sim_time)" />
+  </node>
+
+</launch>

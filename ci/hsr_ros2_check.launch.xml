@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- OpenRoSDE-specific: the Toyota HSR on ROS 2 in Gazebo without a window, with MoveIt, which 'ci/check-ros2-robot.bash' starts in a container without network, for the CI only. -->
+  <!-- The empty world leaves room for the motions of the base, and takes less time than the apartment. -->
+  <include file="$(find-pkg-share openrosde_hsr_launch)/launch/hsr_bringup_default_gazebo.launch.xml">
+    <arg name="gui" value="false" />
+    <arg name="gazebo_world" value="$(find-pkg-share tmc_gazebo_worlds)/worlds/empty.world" />
+    <arg name="x_pos" value="0.0" />
+    <arg name="y_pos" value="0.0" />
+  </include>
+
+  <!-- Start MoveIt, as the panes of the platform do. -->
+  <include file="$(find-pkg-share openrosde_hsr_launch)/launch/hsr_moveit_default.launch.xml">
+    <arg name="environment" value="gazebo" />
+  </include>
+
+</launch>

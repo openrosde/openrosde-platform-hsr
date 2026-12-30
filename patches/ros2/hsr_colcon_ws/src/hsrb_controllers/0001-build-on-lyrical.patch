@@ -1,0 +1,115 @@
+diff --git a/hsrb_base_controllers/include/hsrb_base_controllers/omni_base_joint_controller.hpp b/hsrb_base_controllers/include/hsrb_base_controllers/omni_base_joint_controller.hpp
+index d031802..262de3c 100644
+--- a/hsrb_base_controllers/include/hsrb_base_controllers/omni_base_joint_controller.hpp
++++ b/hsrb_base_controllers/include/hsrb_base_controllers/omni_base_joint_controller.hpp
+@@ -146,7 +146,8 @@ class OmniBaseJointControllerBaseRollPosition : public OmniBaseJointControllerBa
+ 
+   // Reset Target Position of Turning Axis
+   void ResetDesiredSteerPosition() override {
+-    joint_command_position_(kJointIDSteer) = current_position_interfaces_[kJointIDSteer].get().get_value();
++    joint_command_position_(kJointIDSteer) =
++        current_position_interfaces_[kJointIDSteer].get().get_optional().value_or(joint_command_position_(kJointIDSteer));
+   }
+ 
+  protected:
+diff --git a/hsrb_gripper_controller/src/hrh_gripper_controller.cpp b/hsrb_gripper_controller/src/hrh_gripper_controller.cpp
+index 7d4480e..12a3865 100644
+--- a/hsrb_gripper_controller/src/hrh_gripper_controller.cpp
++++ b/hsrb_gripper_controller/src/hrh_gripper_controller.cpp
+@@ -25,6 +25,7 @@ LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
+ DAMAGE.
+ */
++#include <limits>
+ #include <string>
+ #include <vector>
+ #include <boost/range/adaptor/indexed.hpp>
+@@ -179,7 +180,7 @@ rclcpp_lifecycle::node_interfaces::LifecycleNodeInterface::CallbackReturn HrhGri
+   // Since the order is assign_interfaces => activate, it is already usable
+   for (const auto& state_interface : state_interfaces_) {
+     if (state_interface.get_interface_name() == "current_drive_mode") {
+-      command_control_mode_.initRT(static_cast<int32_t>(state_interface.get_value()));
++      command_control_mode_.initRT(static_cast<int32_t>(state_interface.get_optional().value_or(std::numeric_limits<double>::quiet_NaN())));
+       break;
+     }
+   }
+@@ -225,28 +226,28 @@ void HrhGripperController::PreemptActiveGoal() {
+ }
+ 
+ double HrhGripperController::GetCurrentPosition() const {
+-  return state_interfaces_[current_position_index_].get_value();
++  return state_interfaces_[current_position_index_].get_optional().value_or(std::numeric_limits<double>::quiet_NaN());
+ }
+ 
+ double HrhGripperController::GetCurrentVelocity() const {
+-  return state_interfaces_[current_velocity_index_].get_value();
++  return state_interfaces_[current_velocity_index_].get_optional().value_or(std::numeric_limits<double>::quiet_NaN());
+ }
+ 
+-double HrhGripperController::GetCurrentTorque() const { return state_interfaces_[current_effort_index_].get_value(); }
++double HrhGripperController::GetCurrentTorque() const { return state_interfaces_[current_effort_index_].get_optional().value_or(std::numeric_limits<double>::quiet_NaN()); }
+ 
+ bool HrhGripperController::GetCurrentGraspingFlag() const {
+-  return state_interfaces_[current_grasping_flag_index_].get_value() > 0.0;
++  return state_interfaces_[current_grasping_flag_index_].get_optional().value_or(std::numeric_limits<double>::quiet_NaN()) > 0.0;
+ }
+ 
+ double HrhGripperController::GetLeftSpringPosition() const {
+-  return state_interfaces_[current_left_spring_index_].get_value();
++  return state_interfaces_[current_left_spring_index_].get_optional().value_or(std::numeric_limits<double>::quiet_NaN());
+ }
+ 
+ double HrhGripperController::GetRightSpringPosition() const {
+-  return state_interfaces_[current_right_spring_index_].get_value();
++  return state_interfaces_[current_right_spring_index_].get_optional().value_or(std::numeric_limits<double>::quiet_NaN());
+ }
+ 
+-double HrhGripperController::GetCurrent() const { return state_interfaces_[current_index_].get_value(); }
++double HrhGripperController::GetCurrent() const { return state_interfaces_[current_index_].get_optional().value_or(std::numeric_limits<double>::quiet_NaN()); }
+ 
+ void HrhGripperController::SetComandPosition(double position) {
+   static_cast<void>(command_interfaces_[command_position_index_].set_value(position));
+diff --git a/hsrb_gripper_controller/src/hrh_gripper_distance.cpp b/hsrb_gripper_controller/src/hrh_gripper_distance.cpp
+index 0d0a611..4678edb 100644
+--- a/hsrb_gripper_controller/src/hrh_gripper_distance.cpp
++++ b/hsrb_gripper_controller/src/hrh_gripper_distance.cpp
+@@ -135,9 +135,10 @@ DistancePublisher::DistancePublisher(const rclcpp_lifecycle::LifecycleNode::Shar
+ 
+ void DistancePublisher::Publish(const double current_position, const rclcpp::Time& stamp) {
+   if ((stamp - last_distance_published_time_) >= distance_publish_period_) {
+-    if (publisher_ && publisher_->trylock()) {
+-      publisher_->msg_.data = distance_calculator_->GetDistanceFromPosition(current_position);
+-      publisher_->unlockAndPublish();
++    if (publisher_ && publisher_->can_publish()) {
++      std_msgs::msg::Float32 msg;
++      msg.data = distance_calculator_->GetDistanceFromPosition(current_position);
++      publisher_->try_publish(msg);
+ 
+       last_distance_published_time_ += distance_publish_period_;
+     }
+diff --git a/hsrb_gripper_controller/src/hrh_gripper_state.cpp b/hsrb_gripper_controller/src/hrh_gripper_state.cpp
+index cf4a2bd..24eb27a 100644
+--- a/hsrb_gripper_controller/src/hrh_gripper_state.cpp
++++ b/hsrb_gripper_controller/src/hrh_gripper_state.cpp
+@@ -82,13 +82,14 @@ void StatePublisher::Publish(const trajectory_msgs::msg::JointTrajectoryPoint& r
+                              const trajectory_msgs::msg::JointTrajectoryPoint& feedback,
+                              const rclcpp::Time& stamp) {
+   if ((stamp - last_state_published_time_) >= state_publish_period_) {
+-    if (publisher_ && publisher_->trylock()) {
+-      publisher_->msg_.header.stamp = stamp;
+-      publisher_->msg_.joint_names = { joint_name_ };
+-      publisher_->msg_.reference = reference;
+-      publisher_->msg_.feedback = feedback;
+-      UpdateError(reference, feedback, publisher_->msg_.error);
+-      publisher_->unlockAndPublish();
++    if (publisher_ && publisher_->can_publish()) {
++      control_msgs::msg::JointTrajectoryControllerState msg;
++      msg.header.stamp = stamp;
++      msg.joint_names = { joint_name_ };
++      msg.reference = reference;
++      msg.feedback = feedback;
++      UpdateError(reference, feedback, msg.error);
++      publisher_->try_publish(msg);
+ 
+       last_state_published_time_ += state_publish_period_;
+     }
