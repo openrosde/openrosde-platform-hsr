@@ -29,6 +29,7 @@ bash ./SWITCH-ROBOT-PLATFORM.bash hsr-ros2
 
 Toyota publishes the packages of the HSR for ROS 2 Jazzy as sources, so the workspace builds them from Git submodules, each pinned at one commit, and needs no binary image of Toyota as `hsr-ros1` does.
 The patches of `patches/ros2/hsr_colcon_ws/src/` make them build and run on Lyrical.
+Two of them correct a behavior instead: `0002-turn-base-faster.patch` of `hsrb_rosnav` lets the navigation turn the base at up to 1.5 rad/s, as on ROS 1, since the base stayed on the spot at 0.3 rad/s when its goal was behind it, and `0002-fix-odometry-spikes.patch` of `tmc_gazebo` removes single speeds of more than 100 rad/s from `/odom` of the simulation.
 The image tells `colcon` through `/opt/openrosde/hsr/colcon-defaults.yaml` which packages to leave out, such as the drivers and the localizers, which the simulation does not use.
 This list holds for every `colcon build` in the container, so a package of the user workspace with one of these names is left out too.
 
@@ -45,6 +46,7 @@ These names change on ROS 2, so an application that uses one of them needs the n
 | Velocity of the base  | `/hsrb/command_velocity`                                                                   | `/omni_base_controller/cmd_vel`, a `geometry_msgs/msg/Twist`             |
 | Topics of the sensors | Under `/hsrb`, such as `/hsrb/base_scan` and `/hsrb/head_rgbd_sensor/rgb/image_rect_color` | Without it, such as `/scan` and `/head_rgbd_sensor/rgb/image_rect_color` |
 | Odometry              | `/hsrb/odom`                                                                               | `/odom`                                                                  |
+| Controllers           | Under `/hsrb`, such as `/hsrb/arm_trajectory_controller`                                   | At the root, such as `/arm_trajectory_controller`                        |
 | Navigation goal       | Action `/move_base`                                                                        | Action `/navigate_to_pose`                                               |
 | Robot description     | Parameter `/robot_description`                                                             | Topic `/robot_description`, a latched `std_msgs/msg/String`              |
 | SRDF                  | Parameter `/robot_description_semantic`                                                    | Topic `/robot_description_semantic`, a latched `std_msgs/msg/String`     |
@@ -61,7 +63,8 @@ bash ./RUN-TMUX-SESSION.bash "${USER}" default-gazebo
 The robot starts in the middle of the apartment, which is the origin of the map of `config/maps/gazebo/apartment/` in `openrosde_hsr_launch`.
 Press `l` in each pane, which keeps the simulation on this machine, away from a real robot on the network.
 
-Plan and execute a motion with the panel `MotionPlanning` of RViz, or send a goal to the action `/move_group` or `/navigate_to_pose`.
+Plan and execute a motion with the panel `MotionPlanning` of RViz, set the pose of the robot or a goal of the navigation with its tools `2D Pose Estimate` and `2D Goal Pose`, or send a goal to the action `/move_group` or `/navigate_to_pose`.
+RViz draws in the frame `map` of the navigation, so it shows the robot once the navigation runs, or at once with `fixed_frame:=odom`.
 
 To start another world of [tmc_gazebo_worlds](https://github.com/hsr-project/tmc_gazebo/tree/jazzy/tmc_gazebo_worlds/worlds), name it with the start position of the robot in it:
 
