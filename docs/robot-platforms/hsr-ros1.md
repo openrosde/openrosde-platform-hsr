@@ -1,6 +1,6 @@
 # HSR
 
-Platform-specific documentation for the [Toyota HSR (Human Support Robot)](https://www.toyota-global.com/innovation/partner_robot/family_2.html) within OpenRoSDE.
+Platform-specific documentation for the [Toyota HSR (Human Support Robot)](https://global.toyota/en/detail/8709541) within OpenRoSDE.
 
 ## 🔗 External Resources
 
@@ -28,7 +28,7 @@ This approach was chosen because:
 
 The Toyota HSR platform consists of the following components:
 
-- **Robot:** [Toyota HSR (Human Support Robot)](https://www.toyota-global.com/innovation/partner_robot/family_2.html) mobile manipulator.
+- **Robot:** [Toyota HSR (Human Support Robot)](https://global.toyota/en/detail/8709541) mobile manipulator.
 - **On-board computer:** Intel-based computer running Ubuntu with ROS.
 - **Arm:** 5-DOF arm with parallel-jaw gripper and suction.
 - **Base:** Omnidirectional base with two laser range finders.

@@ -1,6 +1,6 @@
 # HSR on ROS 2
 
-Platform-specific documentation for the [Toyota HSR (Human Support Robot)](https://www.toyota-global.com/innovation/partner_robot/family_2.html) on ROS 2 Lyrical Luth within OpenRoSDE, beside the platform `hsr-ros1` of the same robot on ROS 1 Noetic, which [hsr-ros1.md](hsr-ros1.md) describes.
+Platform-specific documentation for the [Toyota HSR (Human Support Robot)](https://global.toyota/en/detail/8709541) on ROS 2 Lyrical Luth within OpenRoSDE, beside the platform `hsr-ros1` of the same robot on ROS 1 Noetic, which [hsr-ros1.md](hsr-ros1.md) describes.
 The robot itself is the same on both, so that page describes its hardware once.
 
 > [!WARNING]
