@@ -13,7 +13,7 @@ ARG OPENROSDE_BASE_IMAGE=ghcr.io/openrosde/openrosde-base-ros1:main
 # https://github.com/hsr-project/tmc_wrs_docker
 #
 # This image is publicly distributed by Toyota Motor Corporation, under the licenses that 'NOTICE' lists, and contains the full HSR ROS Noetic stack: URDF/SRDF, MoveIt configuration, navigation stack, controllers, all 'tmc_*' and 'hsrb_*' packages, and the WRS competition worlds.
-# It holds the simulation of the HSR on ROS Noetic already built from public sources, while Toyota has migrated the development of the stack to ROS 2 Humble.
+# It holds the simulation of the HSR on ROS Noetic already built from public sources, while Toyota develops the stack on ROS 2, which 'hsr-ros2-devel' builds from its sources.
 FROM ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest AS hsr_binary
 
 ################################################################################
@@ -26,12 +26,12 @@ FROM ${OPENROSDE_BASE_IMAGE}
 # Copy the additional ROS packages (tmc_*, hsrb_*) from Toyota's binary image into the existing '/opt/ros/noetic' tree without clobbering 'openrosde-base-ros1' files.
 # The binary image builds these packages as a catkin workspace with '--cmake-args -DCMAKE_INSTALL_PREFIX=/opt/ros/noetic', so they live directly under '/opt/ros/noetic' and are available as soon as that setup.bash is sourced.
 # No separate workspace overlay is needed.
-COPY --from=hsr_binary /opt/ros/noetic /tmp/hsr_ros_overlay
-RUN cp -rn /tmp/hsr_ros_overlay/share/. /opt/ros/noetic/share/ \
+# The binary image is mounted for this step alone, since a 'COPY' of its tree would stay in a layer of its own.
+RUN --mount=type=bind,from=hsr_binary,source=/opt/ros/noetic,target=/tmp/hsr_ros_overlay \
+  cp -rn /tmp/hsr_ros_overlay/share/. /opt/ros/noetic/share/ \
   && cp -rn /tmp/hsr_ros_overlay/lib/. /opt/ros/noetic/lib/ \
   && (cp -rn /tmp/hsr_ros_overlay/include/. /opt/ros/noetic/include/ 2>/dev/null || true) \
-  && (cp -rn /tmp/hsr_ros_overlay/etc/. /opt/ros/noetic/etc/ 2>/dev/null || true) \
-  && rm -rf /tmp/hsr_ros_overlay
+  && (cp -rn /tmp/hsr_ros_overlay/etc/. /opt/ros/noetic/etc/ 2>/dev/null || true)
 
 # Install additional runtime dependencies required by the HSR Gazebo bringup.
 # 'ros-noetic-desktop-full' (installed by 'openrosde-base-ros1') already provides 'gazebo_ros', 'xacro', 'rviz', 'robot_state_publisher', and 'joint_state_publisher'.

@@ -51,7 +51,7 @@ index f52df55..8bc8011 100644
      }
    }
 diff --git a/tmc_realtime_controllers/src/tmc_realtime_controllers/motion_command_limiter_controller.cpp b/tmc_realtime_controllers/src/tmc_realtime_controllers/motion_command_limiter_controller.cpp
-index d2815c7..bd663d7 100644
+index d2815c7..533884c 100644
 --- a/tmc_realtime_controllers/src/tmc_realtime_controllers/motion_command_limiter_controller.cpp
 +++ b/tmc_realtime_controllers/src/tmc_realtime_controllers/motion_command_limiter_controller.cpp
 @@ -29,6 +29,7 @@ DAMAGE.
@@ -62,26 +62,25 @@ index d2815c7..bd663d7 100644
  #include <limits>
  #include <memory>
  
-@@ -44,6 +45,18 @@ DAMAGE.
+@@ -44,6 +45,17 @@ DAMAGE.
  
  namespace {
  
-+// Read what a chained controller commands, and keep the last value while there is no new one
-+void ReadReference(const hardware_interface::CommandInterface::SharedPtr& reference, double& value) {
++// Read what a chained controller commands, keep the last value while there is no new one, and take the fallback for NaN
++void ReadReference(const hardware_interface::CommandInterface::SharedPtr& reference, double fallback, double& value) {
 +  if (!reference) {
 +    return;
 +  }
 +  const auto command = reference->get_optional();
-+  if (command && std::isfinite(command.value())) {
-+    value = command.value();
++  if (command) {
++    value = std::isfinite(command.value()) ? command.value() : fallback;
 +  }
 +}
-+
 +
  template<typename T>
  bool GetIndex(const rclcpp::Logger& logger,
                const std::vector<T>& interfaces,
-@@ -209,23 +222,36 @@ bool MotionCommandLimiter::activate(const rclcpp::Logger& logger,
+@@ -209,23 +221,36 @@ bool MotionCommandLimiter::activate(const rclcpp::Logger& logger,
    previous_command_velocity_ = GetStateInterfaceValue(state_interfaces[state_velocity_index_]);
    command_position_ = previous_command_position_;
    command_velocity_ = previous_command_velocity_;
@@ -126,13 +125,14 @@ index d2815c7..bd663d7 100644
    }
  
    return interfaces;
-@@ -236,6 +262,10 @@ bool MotionCommandLimiter::update_and_write_commands(
+@@ -236,6 +261,11 @@ bool MotionCommandLimiter::update_and_write_commands(
      const rclcpp::Duration& period,
      std::vector<hardware_interface::LoanedCommandInterface>& command_interfaces,
      const std::vector<hardware_interface::LoanedStateInterface>& state_interfaces) {
-+  ReadReference(position_reference_, command_position_);
-+  ReadReference(velocity_reference_, command_velocity_);
-+  ReadReference(control_mode_reference_, control_mode_value_);
++  // Stay in place and stop, rather than go on at the last velocity, when a controller commands NaN
++  ReadReference(position_reference_, command_position_, command_position_);
++  ReadReference(velocity_reference_, 0.0, command_velocity_);
++  ReadReference(control_mode_reference_, control_mode_value_, control_mode_value_);
 +
    const auto velocity_limit_ptr = velocity_limit_buffer_.readFromRT();
    if (!velocity_limit_ptr) {

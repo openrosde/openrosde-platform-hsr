@@ -24,7 +24,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   ros-lyrical-pinocchio \
   ros-lyrical-ros2-control \
   ros-lyrical-ros2-controllers \
-  ros-lyrical-slam-toolbox \
   ros-lyrical-topic-tools \
   && apt-get clean && rm -rf /var/lib/apt/lists/*
 
@@ -72,6 +71,7 @@ build:
     - hsrb_gripper_fake_interface
     - hsrb_ik_solver_node
     - hsrb_manipulation_launch
+    - hsrb_mapping
     - hsrb_planner_plugins
     - hsrb_rosnav
     - hsrb_timeopt_ros

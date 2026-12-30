@@ -169,7 +169,7 @@ index 165fdac..9a866e9 100644
      explicit DriveMode(const std::string& name) : name(name), command_value(0.0), previous_command_value(0.0) {}
    };
 diff --git a/hsrb_gz_ros2_control/src/hsrb_system.cpp b/hsrb_gz_ros2_control/src/hsrb_system.cpp
-index 24fa231..37e9875 100644
+index 24fa231..1b6ecba 100644
 --- a/hsrb_gz_ros2_control/src/hsrb_system.cpp
 +++ b/hsrb_gz_ros2_control/src/hsrb_system.cpp
 @@ -27,6 +27,8 @@ DAMAGE.
@@ -333,7 +333,7 @@ index 24fa231..37e9875 100644
    auto it = std::find_if(
        hardware_info.joints.begin(), hardware_info.joints.end(),
        [&](const auto& joint) {
-@@ -273,6 +245,61 @@ bool GazeboSimGripperSystem::initGripper(
+@@ -273,6 +245,64 @@ bool GazeboSimGripperSystem::initGripper(
    return true;
  }
  
@@ -377,6 +377,9 @@ index 24fa231..37e9875 100644
 +      break;
 +    }
 +  }
++  if (!this->command_interface_) {
++    RCLCPP_ERROR(rclcpp::get_logger("hsrb_gz_ros2_control"), "The joint '%s' has no position command, so its gripper will not move.", name.c_str());
++  }
 +
 +  this->position_command_ =
 +      CreateInterface<hardware_interface::CommandInterface>(name, hardware_interface::HW_IF_POSITION, 0.0);
@@ -395,7 +398,7 @@ index 24fa231..37e9875 100644
  bool GazeboSimSystem::initSim(
      rclcpp::Node::SharedPtr& model_nh,
      std::map<std::string, sim::Entity>& enableJoints,
-@@ -293,9 +320,6 @@ bool GazeboSimSystem::initSim(
+@@ -293,9 +323,6 @@ bool GazeboSimSystem::initSim(
    this->ecm_ = &_ecm;
    this->parent_->initSim(model_nh, enableJoints, hardware_info, _ecm, update_rate);
  
@@ -405,7 +408,7 @@ index 24fa231..37e9875 100644
    // TODO(MasayukiMasuda): configなど読み込んで必要なものだけ立ち上げるようにする
    const std::vector<std::string> prefixes = {"", "right_", "left_"};
    for (const auto& prefix : prefixes) {
-@@ -303,11 +327,7 @@ bool GazeboSimSystem::initSim(
+@@ -303,11 +330,7 @@ bool GazeboSimSystem::initSim(
      if (gripper_system->initGripper(
          enableJoints,
          hardware_info,
@@ -418,7 +421,7 @@ index 24fa231..37e9875 100644
        this->gripper_systems_.push_back(std::move(gripper_system));
      } else {
        RCLCPP_WARN(this->nh_->get_logger(), "Joint with prefix '%s' not found in enableJoints.", prefix.c_str());
-@@ -315,20 +335,6 @@ bool GazeboSimSystem::initSim(
+@@ -315,20 +338,6 @@ bool GazeboSimSystem::initSim(
      }
    }
  
@@ -439,7 +442,7 @@ index 24fa231..37e9875 100644
    for (const auto& joint : hardware_info.joints) {
      auto has_command = [](const hardware_interface::ComponentInfo& joint_info, const std::string& interface_name) {
        return std::any_of(
-@@ -350,11 +356,6 @@ bool GazeboSimSystem::initSim(
+@@ -350,11 +359,6 @@ bool GazeboSimSystem::initSim(
        drive_modes_.emplace_back(joint.name);
      }
    }
@@ -451,7 +454,7 @@ index 24fa231..37e9875 100644
    for (const auto& joint : hardware_info.joints) {
      for (const auto& param : joint.parameters) {
        if ((param.first == "do_saturate") &&
-@@ -380,12 +381,25 @@ CallbackReturn GazeboSimSystem::on_configure(const rclcpp_lifecycle::State& prev
+@@ -380,12 +384,25 @@ CallbackReturn GazeboSimSystem::on_configure(const rclcpp_lifecycle::State& prev
    return this->parent_->on_configure(previous_state);
  }
  
@@ -481,7 +484,7 @@ index 24fa231..37e9875 100644
  }
  
  CallbackReturn GazeboSimSystem::on_activate(const rclcpp_lifecycle::State& previous_state) {
-@@ -419,12 +433,15 @@ hardware_interface::return_type GazeboSimSystem::perform_command_mode_switch(
+@@ -419,12 +436,15 @@ hardware_interface::return_type GazeboSimSystem::perform_command_mode_switch(
        if (interface_name == (drive_mode.name + "/" + hardware_interface::HW_IF_POSITION)) {
          drive_mode.command_value = gz_ros2_control::GazeboSimSystemInterface::ControlMethod_::POSITION;
          drive_mode.previous_command_value = drive_mode.command_value;
@@ -497,7 +500,7 @@ index 24fa231..37e9875 100644
        }
      }
    }
-@@ -437,6 +454,7 @@ hardware_interface::return_type GazeboSimSystem::write(
+@@ -437,6 +457,7 @@ hardware_interface::return_type GazeboSimSystem::write(
    std::vector<std::string> start_interfaces;
    std::vector<std::string> stop_interfaces;
    for (auto& drive_mode : drive_modes_) {

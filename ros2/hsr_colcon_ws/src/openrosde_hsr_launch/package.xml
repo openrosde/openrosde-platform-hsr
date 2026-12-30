@@ -23,6 +23,7 @@
   <exec_depend>hsrb_rosnav_config</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>launch_xml</exec_depend>
+  <exec_depend>moveit_kinematics</exec_depend>
   <exec_depend>moveit_ros_visualization</exec_depend>
   <exec_depend>nav2_bringup</exec_depend>
   <exec_depend>openrosde_launch</exec_depend>

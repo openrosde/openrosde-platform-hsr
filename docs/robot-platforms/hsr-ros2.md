@@ -57,6 +57,8 @@ bash ./RUN-TMUX-SESSION.bash "${USER}" default-gazebo
 ```
 
 The robot starts in the middle of the apartment, which is the origin of the map of `config/maps/gazebo/apartment/` in `openrosde_hsr_launch`.
+Press `l` in each pane, which keeps the simulation on this machine, away from a real robot on the network.
+
 Plan and execute a motion with the panel `MotionPlanning` of RViz, or send a goal to the action `/move_group` or `/navigate_to_pose`.
 
 To start another world of [tmc_gazebo_worlds](https://github.com/hsr-project/tmc_gazebo/tree/jazzy/tmc_gazebo_worlds/worlds), name it with the start position of the robot in it:
@@ -64,6 +66,8 @@ To start another world of [tmc_gazebo_worlds](https://github.com/hsr-project/tmc
 ```shell
 ros2 launch openrosde_hsr_launch hsr_bringup_default_gazebo.launch.xml gazebo_world:=$(ros2 pkg prefix --share tmc_gazebo_worlds)/worlds/empty.world x_pos:=0.0 y_pos:=0.0
 ```
+
+The navigation loads the map of the apartment, so leave its pane closed in another world, or give it a map of that world with `map:=<path>`.
 
 > [!NOTE]
 > Keep the robot clear of the walls at the start, since the simulation of a robot inside a wall slows down to a few percent of the real time.
@@ -75,7 +79,16 @@ ros2 launch openrosde_hsr_launch hsr_bringup_default_gazebo.launch.xml gazebo_wo
 > MoveIt moves the arm and the base of the robot that it finds, so keep a person by the emergency stop.
 
 The driver of the real robot is on the private [`git.hsr.io`](https://git.hsr.io/) GitLab, which requires a Toyota HSR Community account, so this platform has no bringup for it.
-The layout `default-realworld` therefore opens RViz and MoveIt alone, for an HSR that something else has brought up, and it connects to the real robot.
+The layout `default-realworld` therefore opens RViz and MoveIt alone, for an HSR that something else has brought up.
+
+1. Set `OPENROSDE_ROS_REMOTE_HOSTNAME` in `.env.custom` to the host name of the robot, and `OPENROSDE_ROS2_DOMAIN_ID` to the domain that its nodes run in.
+2. Open the session of the real robot:
+
+    ```shell
+    bash ./RUN-TMUX-SESSION.bash "${USER}" default-realworld
+    ```
+
+3. Press `r` in the panes of RViz and MoveIt, which then look for the robot on the network.
 
 ## 📋 Launch Files Reference
 
@@ -100,6 +113,9 @@ ros2 launch openrosde_launch flexbe_webui_default.launch.xml
 
 Start the bringup and the navigation, then load the `HSR Example Behavior` behavior in the WebUI and start it.
 
+> [!WARNING]
+> The behavior drives the base as soon as it starts, to positions of the apartment world alone, so never start it with a real robot, whose map is another one.
+
 ## 🧪 Continuous Integration
 
 - The CI of the core builds `hsr-ros2-devel` on the base image of ROS 2 and tests the setup `hsr-ros2`: it builds the colcon workspace, checks the robot model through `rosbridge`, and loads every launch entry point of the panes with `ros2 launch --show-args`.
@@ -118,6 +134,8 @@ Its colcon workspace builds packages of Toyota Motor Corporation from Git submod
 | `hsrb_common`, `hsrb_controllers`, `hsrb_manipulation`, `hsrb_rosnav`, `hsrb_simulator`, `tmc_common`, `tmc_common_msgs`, `tmc_drivers`, `tmc_gazebo`, `tmc_manipulation_base`, `tmc_navigation`, `tmc_realtime_control` | Git submodules from [https://github.com/hsr-project](https://github.com/hsr-project), branches `jazzy`                      | [BSD-3-Clause-Clear](https://spdx.org/licenses/BSD-3-Clause-Clear.html) (Toyota Motor Corporation)                                                  |
 | `hsrb_moveit`                                                                                                                                                                                                            | Git submodule from [https://github.com/hsr-project/hsrb_moveit](https://github.com/hsr-project/hsrb_moveit), branch `jazzy` | [BSD-3-Clause-Clear](https://spdx.org/licenses/BSD-3-Clause-Clear.html) (Toyota Motor Corporation) in its `LICENSE.txt` and its packages, see below |
 | The patches of `patches/ros2/hsr_colcon_ws/src/` (this repository)                                                                                                                                                       | [https://github.com/openrosde/openrosde-platform-hsr](https://github.com/openrosde/openrosde-platform-hsr)                  | [BSD-3-Clause-Clear](https://spdx.org/licenses/BSD-3-Clause-Clear.html), as modifications of the packages that they patch                           |
+
+The meshes of the camera D435 in the package `hsrb_parts_description` of `hsrb_common` come from [https://github.com/IntelRealSense/realsense-ros](https://github.com/IntelRealSense/realsense-ros), under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), as the `NOTICE` of that package says.
 
 > [!WARNING]
 > `hsrb_moveit` holds a second license file, `LICENCE.txt`, the "HSR Software License for Community Software A (Version 1.0)", which reserves the software for the members of the HSR Developers Community.

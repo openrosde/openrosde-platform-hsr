@@ -19,7 +19,7 @@ The behavior moves the robot with Nav2, so start the bringup and the navigation 
 
 | Behavior | Description |
 | --- | --- |
-| `HSR Example Behavior` | Example looping navigation between two waypoints in the apartment world |
+| `HSR Example Behavior` | Example looping navigation between two waypoints of the simulated apartment, which a real robot must never run |
 
 ## External Resources
 

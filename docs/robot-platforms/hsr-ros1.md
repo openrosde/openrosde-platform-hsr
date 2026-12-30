@@ -15,12 +15,12 @@ The HSR platform image in OpenRoSDE is built as a **multi-stage Docker image** t
 - **Stage 1 (`hsr_binary`):** `ghcr.io/hsr-project/tmc_wrs_binary:noetic-latest`, the WRS competition binary image that ships the full HSR ROS Noetic stack (URDF, SRDF, MoveIt configuration, navigation stack, controllers, all `tmc_*` and `hsrb_*` packages, and the WRS competition worlds).
 - **Stage 2 (main):** the OpenRoSDE base image (`openrosde-base-ros1`), which provides CUDA, ROS Noetic desktop-full, FlexBE, `wmctrl`, and the OpenRoSDE helper scripts.
 
-The build COPY-merges the additional `/opt/ros/noetic/` entries (HSR-specific packages built with `--cmake-args -DCMAKE_INSTALL_PREFIX=/opt/ros/noetic`) from the binary image into the OpenRoSDE base without clobbering any existing files.
+The build merges the additional `/opt/ros/noetic/` entries (HSR-specific packages built with `--cmake-args -DCMAKE_INSTALL_PREFIX=/opt/ros/noetic`) from the binary image into the OpenRoSDE base without clobbering any existing files.
 Sourcing `/opt/ros/noetic/setup.bash` is sufficient, and no separate workspace overlay is needed.
 
 This approach was chosen because:
 
-- Toyota has migrated the source-code HSR stack (`hsrb_launch`, `hsrb_common`, `hsrb_moveit`, `hsrb_rosnav`, `tmc_gazebo`) to ROS 2 Humble.
+- Toyota develops the sources of the HSR stack on ROS 2, which the platform `hsr-ros2` builds, as [hsr-ros2.md](hsr-ros2.md) describes.
 - The binary image holds the simulation of the HSR on ROS Noetic already built, from the public submodules of [https://github.com/hsr-project/tmc_wrs_binary](https://github.com/hsr-project/tmc_wrs_binary).
 - The driver of the real robot is not part of it, and stays on the private `git.hsr.io` GitLab.
 
