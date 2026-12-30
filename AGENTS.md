@@ -4,13 +4,13 @@ Instructions for AI agents and people working on this repository, the platform o
 
 ## Repository Overview
 
-This repository is an extension that the core of OpenRoSDE finds once it is cloned into `extensions/openrosde-platform-hsr/` of the core, where `bash ./SWITCH-ROBOT-PLATFORM.bash hsr` selects it.
+This repository is an extension that the core of OpenRoSDE finds once it is cloned into `extensions/openrosde-platform-hsr/` of the core, where `bash ./SWITCH-ROBOT-PLATFORM.bash hsr-ros1` selects it.
 It holds the robot as sold, with its public drivers, on ROS 1 Noetic, and nothing else.
 
-- `env/hsr.env`, `docker/hsr-devel/Dockerfile`, and `docker/docker-compose-hsr.yaml`: The variables, the image layer, and the overlay of the platform.
-- `ros/hsr_catkin_ws/src/`: The packages `openrosde_hsr_launch` and `openrosde_hsr_behaviors`.
-- `tmux/hsr.panes` and `terminator/hsr.config`: The panes of the terminal session, which stay the same in both files until Terminator leaves OpenRoSDE.
-- `docs/robot-platforms/hsr.md`: The guide of the platform.
+- `env/hsr-ros1.env`, `docker/hsr-ros1-devel/Dockerfile`, and `docker/docker-compose-hsr-ros1.yaml`: The variables, the image layer, and the overlay of the platform.
+- `ros1/hsr_catkin_ws/src/`: The packages `openrosde_hsr_launch` and `openrosde_hsr_behaviors`.
+- `tmux/hsr-ros1.panes`: The panes of the `tmux` sessions of the platform.
+- `docs/robot-platforms/hsr-ros1.md`: The guide of the platform.
 
 <!-- shared-conventions:start -->
 
@@ -104,4 +104,4 @@ Another section of this file can add to these rules or name an exception, and th
 
 - The workflow `test-with-openrosde.yml` tests every pull request with `dev` of the core on the setups that use this platform, and publishes nothing.
 - Build the images and the workspaces on the Ubuntu development machine, as the Quick Start of `README.md` describes, or leave the full build to the CI and say so.
-- The core tests the commit of this repository that its `gitlab-ci/extensions.repos` pins, so a merged change reaches the CI of the core only once a pull request of the core moves that pin.
+- The core tests the commit of this repository that its `ci/extensions.repos` pins, so a merged change reaches the CI of the core only once a pull request of the core moves that pin.
