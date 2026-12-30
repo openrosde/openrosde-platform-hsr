@@ -19,8 +19,7 @@
   <node pkg="rviz2" exec="rviz2" name="rviz" on_exit="shutdown" args="-d $(var rviz_config)">
     <param name="robot_description" value="$(command 'python3 $(find-pkg-prefix openrosde_hsr_launch)/lib/openrosde_hsr_launch/print_moveit_model.py')" type="str" />
     <param name="robot_description_semantic" value="$(command 'cat $(find-pkg-share hsrb_moveit_config)/config/hsrb.srdf')" type="str" />
-    <param from="$(find-pkg-share openrosde_hsr_launch)/config/moveit/hsr_kinematics.yaml" />
-    <param from="$(find-pkg-share openrosde_hsr_launch)/config/moveit/hsr_joint_limits.yaml" />
+    <param from="$(command 'python3 $(find-pkg-prefix openrosde_hsr_launch)/lib/openrosde_hsr_launch/write_moveit_parameters.py')" />
     <param name="use_sim_time" value="$(var use_sim_time)" />
     <remap from="move_action" to="move_group" />
   </node>

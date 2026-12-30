@@ -16,7 +16,9 @@
   <!-- Start 'move_group' without RViz, which has its own launch file. -->
   <!-- The action '/move_group' keeps the name that it has on ROS 1, while MoveIt 2 names it '/move_action'. -->
   <!-- 'move_group' publishes the SRDF on '/robot_description_semantic', from which RViz and the FlexBE behaviors read it. -->
+  <!-- The launch file of the maker gives the clock of the simulation to a part of its nodes alone, so every node gets it here. -->
   <group>
+    <set_parameter name="use_sim_time" value="$(var use_sim_time)" />
     <set_parameter name="publish_robot_description_semantic" value="true" />
     <set_remap from="move_action" to="move_group" />
     <include file="$(find-pkg-share hsrb_moveit_config)/launch/hsrb_demo.launch.py">
