@@ -69,9 +69,8 @@ OPENROSDE_ROS_REMOTE_HOSTNAME=hsrb.local
 Start the Toyota HSR Gazebo simulation using the `tmux` session of the platform:
 
 ```shell
-bash ./RUN-TMUX-SESSION.bash #[docker-project] default-gazebo
+bash ./RUN-TMUX-SESSION.bash "${USER}" default-gazebo
 ```
-
 
 Or start the launch files manually in the Docker container:
 
@@ -93,6 +92,7 @@ Clock synchronization is not configured for the Toyota HSR.
 
 Real robot bringup is not configured: Toyota's `tmc_wrs_binary` image only ships the simulation stack.
 The real HSR driver is hosted on the private `git.hsr.io` GitLab and requires a Toyota HSR Community account.
+The layout `default-realworld` therefore opens RViz and MoveIt alone, for an HSR that something else has brought up, and it connects to the real robot.
 
 ## 📋 Launch Files Reference
 

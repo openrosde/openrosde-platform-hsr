@@ -52,7 +52,7 @@ It is an extension that OpenRoSDE finds by name once it is cloned into `extensio
     ```
 
 The core needs no change to find the platform, since `bash ./SWITCH-ROBOT-PLATFORM.bash` lists every platform of the cloned extensions.
-Update the platform with `git -C extensions/openrosde-platform-hsr pull`, then `bash ./scripts/update-git-submodules.bash`.
+Update the platform with `git -C extensions/openrosde-platform-hsr pull`.
 
 ## 📁 Directory Structure
 
