@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- The platform `hsr-ros2` runs the HSR on ROS 2 Lyrical in simulation, with Gazebo, MoveIt, Nav2, and a behavior of FlexBE, from the packages that Toyota publishes, and stays experimental, since no real robot has run it (#4).
+- On ROS 2, the simulation runs without a screen, such as over SSH (#4).
+
+### Changed
+
+- **Breaking:** The platform on ROS 1 is now `hsr-ros1`, and its workspace moves from `ros/` to `ros1/` (#4).
+  Migration: update the core and this repository together, then run `bash ./SWITCH-ROBOT-PLATFORM.bash hsr-ros1`, while the core still accepts the old name `hsr` with a warning.
+- The image of ROS 1 pins the packages of Toyota by their digest (#4).
+- Every command that moves the real robot has a warning beside it, and `README.md` says what has run on real hardware so far (#4).
+
+### Removed
+
+- **Breaking:** The Terminator layouts are gone, since `RUN-TMUX-SESSION.bash` opens the same terminals (#4).
+
+### Fixed
+
+- On ROS 1, the simulation publishes the odometry of the robot (#4).
+- The bringup of the real robot ends with an error, since this platform has none, where it ended with success (#4).
+
+[Unreleased]: https://github.com/openrosde/openrosde-platform-hsr/commits/dev
