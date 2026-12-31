@@ -25,7 +25,8 @@ It is an extension that OpenRoSDE finds by name once it is cloned into `extensio
 | `hsr-ros2` | [Toyota HSR (Human Support Robot)](https://github.com/hsr-project) on ROS 2 | ROS 2 Lyrical | [docs/robot-platforms/hsr-ros2.md](docs/robot-platforms/hsr-ros2.md) |
 
 > [!WARNING]
-> **On ROS 2, this platform has run in Gazebo only, and never on a real HSR, since its maintainers have no access to the robot.**
+> **On ROS 2, this platform is experimental: it has run in Gazebo only, and never on a real HSR, since its maintainers have no access to the robot.**
+> The current version for ROS 1 has not run on a real HSR either, so keep a person beside the robot, with its emergency stop at hand, for its first motions with it.
 
 ## 🚀 Quick Start
 

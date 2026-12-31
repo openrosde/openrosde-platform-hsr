@@ -4,7 +4,7 @@ Platform-specific documentation for the [Toyota HSR (Human Support Robot)](https
 The robot itself is the same on both, so that page describes its hardware once.
 
 > [!WARNING]
-> **On ROS 2, this platform has run in Gazebo only, and never on a real HSR, since its maintainers have no access to the robot.**
+> **On ROS 2, this platform is experimental: it has run in Gazebo only, and never on a real HSR, since its maintainers have no access to the robot.**
 
 ## 🔗 External Resources
 
