@@ -1,0 +1,13 @@
+diff --git a/hsrb_rosnav_config/config/nav2_params.yaml b/hsrb_rosnav_config/config/nav2_params.yaml
+index 3f46512..9caac8d 100644
+--- a/hsrb_rosnav_config/config/nav2_params.yaml
++++ b/hsrb_rosnav_config/config/nav2_params.yaml
+@@ -98,7 +98,7 @@ controller_server:
+       min_vel_y: 0.0
+       max_vel_x: 0.3
+       max_vel_y: 0.0
+-      max_vel_theta: 0.3
++      max_vel_theta: 1.5
+       min_speed_xy: 0.05
+       max_speed_xy: 0.3
+       min_speed_theta: 0.0

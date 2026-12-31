@@ -1,0 +1,510 @@
+diff --git a/hsrb_gazebo_bringup/launch/gazebo_bringup.launch.py b/hsrb_gazebo_bringup/launch/gazebo_bringup.launch.py
+index 6abe7db..2e11c2b 100644
+--- a/hsrb_gazebo_bringup/launch/gazebo_bringup.launch.py
++++ b/hsrb_gazebo_bringup/launch/gazebo_bringup.launch.py
+@@ -121,23 +121,23 @@ def gz_parameter_bridge_node(context: LaunchContext, args: dict):
+ 
+     # If set to "@", it becomes bidirectional mode, and if set to "[", it becomes unidirectional mode. Bidirectional mode tends to cause more issues, so it is better to avoid it whenever possible.
+     argument_list = [
+-        '/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock',
+-        f'/model/{robot_name_value}/odometry@nav_msgs/msg/Odometry[ignition.msgs.Odometry',
+-        '/base_range_sensor/scan@sensor_msgs/msg/LaserScan[ignition.msgs.LaserScan',
+-        '/base_imu/data@sensor_msgs/msg/Imu[ignition.msgs.IMU',
+-        '/wrist_wrench/raw@geometry_msgs/msg/WrenchStamped[ignition.msgs.Wrench',
+-        '/hand_camera/image_rect_color@sensor_msgs/msg/Image[ignition.msgs.Image',
+-        '/hand_camera/camera_info@sensor_msgs/msg/CameraInfo[ignition.msgs.CameraInfo',
+-        '/head_center_camera/image_rect_color@sensor_msgs/msg/Image[ignition.msgs.Image',
+-        '/head_center_camera/camera_info@sensor_msgs/msg/CameraInfo[ignition.msgs.CameraInfo',
+-        '/head_l_stereo_camera/image_rect_color@sensor_msgs/msg/Image[ignition.msgs.Image',
+-        '/head_l_stereo_camera/camera_info@sensor_msgs/msg/CameraInfo[ignition.msgs.CameraInfo',
+-        '/head_r_stereo_camera/image_rect_color@sensor_msgs/msg/Image[ignition.msgs.Image',
+-        '/head_r_stereo_camera/camera_info@sensor_msgs/msg/CameraInfo[ignition.msgs.CameraInfo',
+-        '/head_rgbd_sensor/rgb/image_rect_color@sensor_msgs/msg/Image[ignition.msgs.Image',
+-        '/head_rgbd_sensor/rgb/camera_info@sensor_msgs/msg/CameraInfo[ignition.msgs.CameraInfo',
+-        '/head_rgbd_sensor/depth_registered/image@sensor_msgs/msg/Image[ignition.msgs.Image',
+-        '/head_rgbd_sensor/depth_registered/camera_info@sensor_msgs/msg/CameraInfo[ignition.msgs.CameraInfo'
++        '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
++        f'/model/{robot_name_value}/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry',
++        '/base_range_sensor/scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan',
++        '/base_imu/data@sensor_msgs/msg/Imu[gz.msgs.IMU',
++        '/wrist_wrench/raw@geometry_msgs/msg/WrenchStamped[gz.msgs.Wrench',
++        '/hand_camera/image_rect_color@sensor_msgs/msg/Image[gz.msgs.Image',
++        '/hand_camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
++        '/head_center_camera/image_rect_color@sensor_msgs/msg/Image[gz.msgs.Image',
++        '/head_center_camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
++        '/head_l_stereo_camera/image_rect_color@sensor_msgs/msg/Image[gz.msgs.Image',
++        '/head_l_stereo_camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
++        '/head_r_stereo_camera/image_rect_color@sensor_msgs/msg/Image[gz.msgs.Image',
++        '/head_r_stereo_camera/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
++        '/head_rgbd_sensor/rgb/image_rect_color@sensor_msgs/msg/Image[gz.msgs.Image',
++        '/head_rgbd_sensor/rgb/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo',
++        '/head_rgbd_sensor/depth_registered/image@sensor_msgs/msg/Image[gz.msgs.Image',
++        '/head_rgbd_sensor/depth_registered/camera_info@sensor_msgs/msg/CameraInfo[gz.msgs.CameraInfo'
+     ]
+ 
+     remapping_list = [
+@@ -192,8 +192,13 @@ def generate_launch_description():
+                      'odom_child_frame': 'base_footprint'}],
+         remappings=[('switched_odom', 'odom')])
+ 
+-    motion_command_limiter_controller_spawner = create_spawner_node('motion_command_limiter_controller')
+-    omni_base_controller_spawner = create_spawner_node('omni_base_controller')
++    # Give the settings to the spawners too, since the controllers no longer inherit those of the simulator.
++    config_path = os.path.join(get_package_share_directory('hsrb_gazebo_bringup'), 'config')
++    parameter_files = [os.path.join(config_path, 'gazebo_ros2_control.yaml'),
++                       [os.path.join(config_path, 'gazebo_ros2_control_'), args['robot_name'], '.yaml']]
++
++    motion_command_limiter_controller_spawner = create_spawner_node('motion_command_limiter_controller', parameter_files=parameter_files)
++    omni_base_controller_spawner = create_spawner_node('omni_base_controller', parameter_files=parameter_files)
+     return LaunchDescription(declare_arguments() + [
+         SetParameter(name='use_sim_time', value=True),
+         gz_sim,
+@@ -204,10 +209,10 @@ def generate_launch_description():
+         relay_node,
+         sensor_frames_node,
+         odometry_switcher,
+-        create_spawner_node('joint_state_broadcaster'),
+-        create_spawner_node('head_trajectory_controller'),
+-        create_spawner_node('arm_trajectory_controller'),
++        create_spawner_node('joint_state_broadcaster', parameter_files=parameter_files),
++        create_spawner_node('head_trajectory_controller', parameter_files=parameter_files),
++        create_spawner_node('arm_trajectory_controller', parameter_files=parameter_files),
+         motion_command_limiter_controller_spawner,
+         set_on_process_exit_event_handler(motion_command_limiter_controller_spawner.actions[0],
+                                           omni_base_controller_spawner.actions),
+-        create_spawner_node('gripper_controller')])
++        create_spawner_node('gripper_controller', parameter_files=parameter_files)])
+diff --git a/hsrb_gz_ros2_control/include/hsrb_gz_ros2_control/hsrb_system.hpp b/hsrb_gz_ros2_control/include/hsrb_gz_ros2_control/hsrb_system.hpp
+index 165fdac..9a866e9 100644
+--- a/hsrb_gz_ros2_control/include/hsrb_gz_ros2_control/hsrb_system.hpp
++++ b/hsrb_gz_ros2_control/include/hsrb_gz_ros2_control/hsrb_system.hpp
+@@ -89,11 +89,11 @@ class IGazeboSimGripperSystem {
+   virtual bool initGripper(
+       const std::map<std::string, gz::sim::Entity>& enableJoints,
+       const hardware_interface::HardwareInfo& hardware_info,
+-      const std::string& prefix,
+-      std::vector<hardware_interface::CommandInterface>& command_interfaces,
+-      std::vector<hardware_interface::CommandInterface>& parent_command_interfaces,
+-      std::vector<hardware_interface::StateInterface>& state_interfaces,
+-      std::vector<hardware_interface::StateInterface>& parent_state_interfaces) = 0;
++      const std::string& prefix) = 0;
++
++  // Replace the interfaces of the motor joint that the parent exports with those of the gripper
++  virtual void exportStateInterfaces(std::vector<hardware_interface::StateInterface::ConstSharedPtr>& interfaces) = 0;
++  virtual void exportCommandInterfaces(std::vector<hardware_interface::CommandInterface::SharedPtr>& interfaces) = 0;
+ 
+   virtual std::string motor_joint_name() const = 0;
+ };
+@@ -109,7 +109,8 @@ class GazeboSimGripperSystem : public IGazeboSimGripperSystem {
+         drive_mode_(tmc_exxx_servo_motor_protocol::kDriveModeNoControl),
+         drive_mode_cmd_(tmc_exxx_servo_motor_protocol::kDriveModeNoControl),
+         grasping_flag_(0.0),
+-        grasping_flag_cmd_(0.0) {}
++        grasping_flag_cmd_(0.0),
++        current_(0.0) {}
+ 
+   void read(const sim::EntityComponentManager* ecm) override;
+   void write(sim::EntityComponentManager* ecm) override;
+@@ -117,11 +118,11 @@ class GazeboSimGripperSystem : public IGazeboSimGripperSystem {
+   bool initGripper(
+       const std::map<std::string, gz::sim::Entity>& enableJoints,
+       const hardware_interface::HardwareInfo& hardware_info,
+-      const std::string& prefix,
+-      std::vector<hardware_interface::CommandInterface>& command_interfaces,
+-      std::vector<hardware_interface::CommandInterface>& parent_command_interfaces,
+-      std::vector<hardware_interface::StateInterface>& state_interfaces,
+-      std::vector<hardware_interface::StateInterface>& parent_state_interfaces) override;
++      const std::string& prefix) override;
++
++  // Replace the interfaces of the motor joint that the parent exports with those of the gripper
++  void exportStateInterfaces(std::vector<hardware_interface::StateInterface::ConstSharedPtr>& interfaces) override;
++  void exportCommandInterfaces(std::vector<hardware_interface::CommandInterface::SharedPtr>& interfaces) override;
+ 
+   std::string motor_joint_name() const override { return this->motor_joint_.name; }
+ 
+@@ -132,6 +133,16 @@ class GazeboSimGripperSystem : public IGazeboSimGripperSystem {
+   hardware_interface::CommandInterface::SharedPtr command_interface_;
+   hardware_interface::StateInterface::ConstSharedPtr state_interface_;
+ 
++  // Interfaces of the gripper, which share their values with the controllers
++  hardware_interface::CommandInterface::SharedPtr position_command_;
++  hardware_interface::CommandInterface::SharedPtr effort_command_;
++  hardware_interface::CommandInterface::SharedPtr drive_mode_command_;
++  hardware_interface::CommandInterface::SharedPtr grasping_flag_command_;
++  hardware_interface::StateInterface::SharedPtr effort_state_;
++  hardware_interface::StateInterface::SharedPtr drive_mode_state_;
++  hardware_interface::StateInterface::SharedPtr grasping_flag_state_;
++  hardware_interface::StateInterface::SharedPtr current_state_;
++
+   sim::Entity hand_l_spring_proximal_joint_;
+   sim::Entity hand_r_spring_proximal_joint_;
+   double hand_l_spring_proximal_joint_pos_;
+@@ -159,8 +170,8 @@ class GazeboSimSystem : public gz_ros2_control::GazeboSimSystemInterface {
+   CallbackReturn on_init(const hardware_interface::HardwareComponentInterfaceParams& params) override;
+   CallbackReturn on_configure(const rclcpp_lifecycle::State& previous_state) override;
+ 
+-  std::vector<hardware_interface::StateInterface> export_state_interfaces() override;
+-  std::vector<hardware_interface::CommandInterface> export_command_interfaces() override;
++  std::vector<hardware_interface::StateInterface::ConstSharedPtr> on_export_state_interfaces() override;
++  std::vector<hardware_interface::CommandInterface::SharedPtr> on_export_command_interfaces() override;
+ 
+   CallbackReturn on_activate(const rclcpp_lifecycle::State& previous_state) override;
+   CallbackReturn on_deactivate(const rclcpp_lifecycle::State& previous_state) override;
+@@ -189,9 +200,6 @@ class GazeboSimSystem : public gz_ros2_control::GazeboSimSystemInterface {
+   }
+ 
+  private:
+-  std::vector<hardware_interface::StateInterface> state_interfaces_;
+-  std::vector<hardware_interface::CommandInterface> command_interfaces_;
+-
+   std::unique_ptr<gz_ros2_control::GazeboSimSystemInterface> parent_;
+   pluginlib::ClassLoader<gz_ros2_control::GazeboSimSystemInterface> gz_system_loader_;
+ 
+@@ -210,6 +218,7 @@ class GazeboSimSystem : public gz_ros2_control::GazeboSimSystemInterface {
+     std::string name;
+     double command_value;
+     double previous_command_value;
++    hardware_interface::CommandInterface::SharedPtr command_interface;
+ 
+     explicit DriveMode(const std::string& name) : name(name), command_value(0.0), previous_command_value(0.0) {}
+   };
+diff --git a/hsrb_gz_ros2_control/src/hsrb_system.cpp b/hsrb_gz_ros2_control/src/hsrb_system.cpp
+index 24fa231..1b6ecba 100644
+--- a/hsrb_gz_ros2_control/src/hsrb_system.cpp
++++ b/hsrb_gz_ros2_control/src/hsrb_system.cpp
+@@ -27,6 +27,8 @@ DAMAGE.
+ */
+ #include "hsrb_gz_ros2_control/hsrb_system.hpp"
+ 
++#include <algorithm>
++#include <cmath>
+ #include <limits>
+ #include <map>
+ #include <memory>
+@@ -62,6 +64,36 @@ constexpr double kGraspVelocityGain = 100.0;
+ // Torque tolerance error for gripping motion [Nm]
+ constexpr double kGraspEffortTolerance = 0.01;
+ 
++// Create an interface that is not in the robot description, with its first value
++template <typename Interface>
++std::shared_ptr<Interface> CreateInterface(
++    const std::string& joint_name, const std::string& interface_name, double value) {
++  hardware_interface::InterfaceInfo info;
++  info.name = interface_name;
++  info.data_type = "double";
++  auto interface = std::make_shared<Interface>(hardware_interface::InterfaceDescription(joint_name, info));
++  static_cast<void>(interface->set_value(value));
++  return interface;
++}
++
++// Read what a controller commanded, and keep the last value while there is no new one
++void ReadCommand(const hardware_interface::CommandInterface::SharedPtr& interface, double& value) {
++  if (!interface) {
++    return;
++  }
++  const auto command = interface->get_optional();
++  if (command && std::isfinite(command.value())) {
++    value = command.value();
++  }
++}
++
++template <typename Interface>
++void WriteValue(const std::shared_ptr<Interface>& interface, double value) {
++  if (interface) {
++    static_cast<void>(interface->set_value(value));
++  }
++}
++
+ }  // unnamed namespace
+ 
+ 
+@@ -89,6 +121,7 @@ void GazeboSimGripperSystem::read(const sim::EntityComponentManager* ecm) {
+   const double hand_l_torque = this->hand_l_spring_proximal_joint_pos_ * this->hand_spring_coeff_;
+   const double hand_r_torque = this->hand_r_spring_proximal_joint_pos_ * this->hand_spring_coeff_;
+   this->motor_joint_.joint_effort = -(hand_l_torque + hand_r_torque) / 2.0;
++  WriteValue(this->effort_state_, this->motor_joint_.joint_effort);
+ }
+ 
+ void GazeboSimGripperSystem::write(
+@@ -96,6 +129,11 @@ void GazeboSimGripperSystem::write(
+   if (!(this->command_interface_)) {
+     return;
+   }
++  ReadCommand(this->position_command_, this->motor_joint_.joint_position_cmd);
++  ReadCommand(this->effort_command_, this->motor_joint_.joint_effort_cmd);
++  ReadCommand(this->drive_mode_command_, this->drive_mode_cmd_);
++  ReadCommand(this->grasping_flag_command_, this->grasping_flag_cmd_);
++
+   // Note that we don't have to take care of mimic joints,
+   // it's handled in mimic joint settings in parent.
+   const double hand_l_torque = this->hand_l_spring_proximal_joint_pos_ * this->hand_spring_coeff_;
+@@ -131,6 +169,9 @@ void GazeboSimGripperSystem::write(
+     }
+   }
+ 
++  WriteValue(this->drive_mode_state_, this->drive_mode_);
++  WriteValue(this->grasping_flag_state_, this->grasping_flag_);
++
+   // gripper
+   // Not accurate, temporary implementation, will vibrate without d
+   constexpr double d_gain = 0.2;
+@@ -159,11 +200,7 @@ void GazeboSimGripperSystem::write(
+ bool GazeboSimGripperSystem::initGripper(
+     const std::map<std::string, sim::Entity>& enableJoints,
+     const hardware_interface::HardwareInfo& hardware_info,
+-    const std::string& prefix,
+-    std::vector<hardware_interface::CommandInterface>& command_interfaces,
+-    std::vector<hardware_interface::CommandInterface>& parent_command_interfaces,
+-    std::vector<hardware_interface::StateInterface>& state_interfaces,
+-    std::vector<hardware_interface::StateInterface>& parent_state_interfaces) {
++    const std::string& prefix) {
+   this->motor_joint_.name = "hand_" + prefix + "motor_joint";
+   this->grasp_velocity_gain_ = kGraspVelocityGain;
+   this->grasp_effort_tolerance_ = kGraspEffortTolerance;
+@@ -189,71 +226,6 @@ bool GazeboSimGripperSystem::initGripper(
+     return false;
+   }
+ 
+-  // Inherit Interface from parent. Remove what was used here
+-  for (auto it = parent_command_interfaces.begin(); it != parent_command_interfaces.end(); ++it) {
+-    if (it->get_prefix_name() == this->motor_joint_.name &&
+-        it->get_interface_name() == hardware_interface::HW_IF_POSITION) {
+-      this->command_interface_ = std::make_shared<hardware_interface::CommandInterface>(std::move(*it));
+-      break;
+-    }
+-  }
+-  if (!this->command_interface_) {
+-    return false;
+-  }
+-
+-  for (auto it = parent_state_interfaces.begin(); it != parent_state_interfaces.end(); ++it) {
+-    if (it->get_prefix_name() == this->motor_joint_.name &&
+-        it->get_interface_name() == hardware_interface::HW_IF_EFFORT) {
+-      // Discard this as it won't be used later
+-      auto _ = std::move(*it);
+-      break;
+-    }
+-    if (it->get_prefix_name() == this->motor_joint_.name &&
+-        it->get_interface_name() == hardware_interface::HW_IF_POSITION) {
+-      this->state_interface_ = std::make_shared<hardware_interface::StateInterface>(std::move(*it));
+-      break;
+-    }
+-  }
+-  if (!this->state_interface_) {
+-    return false;
+-  }
+-
+-  // define command interfaces
+-  command_interfaces.emplace_back(
+-      this->motor_joint_.name,
+-      hardware_interface::HW_IF_POSITION,
+-      &this->motor_joint_.joint_position_cmd);
+-  command_interfaces.emplace_back(
+-      this->motor_joint_.name,
+-      hardware_interface::HW_IF_EFFORT,
+-      &this->motor_joint_.joint_effort_cmd);
+-  command_interfaces.emplace_back(
+-      this->motor_joint_.name, "command_drive_mode", &this->drive_mode_cmd_);
+-  command_interfaces.emplace_back(
+-      this->motor_joint_.name, "command_grasping_flag", &this->grasping_flag_cmd_);
+-
+-  // define state interfaces
+-  state_interfaces.emplace_back(
+-      this->motor_joint_.name,
+-      hardware_interface::HW_IF_POSITION,
+-      &this->motor_joint_.joint_position);
+-  state_interfaces.emplace_back(
+-      this->motor_joint_.name,
+-      hardware_interface::HW_IF_EFFORT,
+-      &this->motor_joint_.joint_effort);
+-  state_interfaces.emplace_back(
+-      this->motor_joint_.name,
+-      "current_drive_mode",
+-      &this->drive_mode_);
+-  state_interfaces.emplace_back(
+-      this->motor_joint_.name,
+-      "current_grasping_flag",
+-      &this->grasping_flag_);
+-  state_interfaces.emplace_back(
+-      this->motor_joint_.name,
+-      "current",
+-      &this->current_);
+-
+   auto it = std::find_if(
+       hardware_info.joints.begin(), hardware_info.joints.end(),
+       [&](const auto& joint) {
+@@ -273,6 +245,64 @@ bool GazeboSimGripperSystem::initGripper(
+   return true;
+ }
+ 
++void GazeboSimGripperSystem::exportStateInterfaces(
++    std::vector<hardware_interface::StateInterface::ConstSharedPtr>& interfaces) {
++  const auto& name = this->motor_joint_.name;
++  for (const auto& interface : interfaces) {
++    if (interface->get_prefix_name() == name && interface->get_interface_name() == hardware_interface::HW_IF_POSITION) {
++      this->state_interface_ = interface;
++    }
++  }
++  // Discard the effort of the parent, since the gripper estimates it from its springs
++  interfaces.erase(
++      std::remove_if(interfaces.begin(), interfaces.end(), [&](const auto& interface) {
++        return interface->get_prefix_name() == name &&
++               interface->get_interface_name() == hardware_interface::HW_IF_EFFORT;
++      }),
++      interfaces.end());
++
++  this->effort_state_ =
++      CreateInterface<hardware_interface::StateInterface>(name, hardware_interface::HW_IF_EFFORT, 0.0);
++  this->drive_mode_state_ =
++      CreateInterface<hardware_interface::StateInterface>(name, "current_drive_mode", this->drive_mode_);
++  this->grasping_flag_state_ =
++      CreateInterface<hardware_interface::StateInterface>(name, "current_grasping_flag", this->grasping_flag_);
++  this->current_state_ = CreateInterface<hardware_interface::StateInterface>(name, "current", this->current_);
++  interfaces.push_back(this->effort_state_);
++  interfaces.push_back(this->drive_mode_state_);
++  interfaces.push_back(this->grasping_flag_state_);
++  interfaces.push_back(this->current_state_);
++}
++
++void GazeboSimGripperSystem::exportCommandInterfaces(
++    std::vector<hardware_interface::CommandInterface::SharedPtr>& interfaces) {
++  const auto& name = this->motor_joint_.name;
++  // Keep the position command of the parent here, since the drive mode decides what reaches it
++  for (auto it = interfaces.begin(); it != interfaces.end(); ++it) {
++    if ((*it)->get_prefix_name() == name && (*it)->get_interface_name() == hardware_interface::HW_IF_POSITION) {
++      this->command_interface_ = *it;
++      interfaces.erase(it);
++      break;
++    }
++  }
++  if (!this->command_interface_) {
++    RCLCPP_ERROR(rclcpp::get_logger("hsrb_gz_ros2_control"), "The joint '%s' has no position command, so its gripper will not move.", name.c_str());
++  }
++
++  this->position_command_ =
++      CreateInterface<hardware_interface::CommandInterface>(name, hardware_interface::HW_IF_POSITION, 0.0);
++  this->effort_command_ =
++      CreateInterface<hardware_interface::CommandInterface>(name, hardware_interface::HW_IF_EFFORT, 0.0);
++  this->drive_mode_command_ =
++      CreateInterface<hardware_interface::CommandInterface>(name, "command_drive_mode", this->drive_mode_cmd_);
++  this->grasping_flag_command_ =
++      CreateInterface<hardware_interface::CommandInterface>(name, "command_grasping_flag", this->grasping_flag_cmd_);
++  interfaces.push_back(this->position_command_);
++  interfaces.push_back(this->effort_command_);
++  interfaces.push_back(this->drive_mode_command_);
++  interfaces.push_back(this->grasping_flag_command_);
++}
++
+ bool GazeboSimSystem::initSim(
+     rclcpp::Node::SharedPtr& model_nh,
+     std::map<std::string, sim::Entity>& enableJoints,
+@@ -293,9 +323,6 @@ bool GazeboSimSystem::initSim(
+   this->ecm_ = &_ecm;
+   this->parent_->initSim(model_nh, enableJoints, hardware_info, _ecm, update_rate);
+ 
+-  auto parent_command_interfaces = this->parent_->export_command_interfaces();
+-  auto parent_state_interfaces = this->parent_->export_state_interfaces();
+-
+   // TODO(MasayukiMasuda): configなど読み込んで必要なものだけ立ち上げるようにする
+   const std::vector<std::string> prefixes = {"", "right_", "left_"};
+   for (const auto& prefix : prefixes) {
+@@ -303,11 +330,7 @@ bool GazeboSimSystem::initSim(
+     if (gripper_system->initGripper(
+         enableJoints,
+         hardware_info,
+-        prefix,
+-        this->command_interfaces_,
+-        parent_command_interfaces,
+-        this->state_interfaces_,
+-        parent_state_interfaces)) {
++        prefix)) {
+       this->gripper_systems_.push_back(std::move(gripper_system));
+     } else {
+       RCLCPP_WARN(this->nh_->get_logger(), "Joint with prefix '%s' not found in enableJoints.", prefix.c_str());
+@@ -315,20 +338,6 @@ bool GazeboSimSystem::initSim(
+     }
+   }
+ 
+-  // Skip moved elements and inherit the remaining Interface from parent
+-  for (auto& command_interface : parent_command_interfaces) {
+-    if (command_interface.get_prefix_name().empty()) {
+-      continue;
+-    }
+-    this->command_interfaces_.push_back(std::move(command_interface));
+-  }
+-  for (auto& state_interface : parent_state_interfaces) {
+-    if (state_interface.get_prefix_name().empty()) {
+-      continue;
+-    }
+-    this->state_interfaces_.push_back(std::move(state_interface));
+-  }
+-
+   for (const auto& joint : hardware_info.joints) {
+     auto has_command = [](const hardware_interface::ComponentInfo& joint_info, const std::string& interface_name) {
+       return std::any_of(
+@@ -350,11 +359,6 @@ bool GazeboSimSystem::initSim(
+       drive_modes_.emplace_back(joint.name);
+     }
+   }
+-  for (auto& drive_mode : drive_modes_) {
+-    command_interfaces_.emplace_back(
+-        drive_mode.name, "command_drive_mode", &drive_mode.command_value);
+-  }
+-
+   for (const auto& joint : hardware_info.joints) {
+     for (const auto& param : joint.parameters) {
+       if ((param.first == "do_saturate") &&
+@@ -380,12 +384,25 @@ CallbackReturn GazeboSimSystem::on_configure(const rclcpp_lifecycle::State& prev
+   return this->parent_->on_configure(previous_state);
+ }
+ 
+-std::vector<hardware_interface::StateInterface> GazeboSimSystem::export_state_interfaces() {
+-  return std::move(this->state_interfaces_);
++std::vector<hardware_interface::StateInterface::ConstSharedPtr> GazeboSimSystem::on_export_state_interfaces() {
++  auto interfaces = this->parent_->on_export_state_interfaces();
++  for (auto& gripper_system : this->gripper_systems_) {
++    gripper_system->exportStateInterfaces(interfaces);
++  }
++  return interfaces;
+ }
+ 
+-std::vector<hardware_interface::CommandInterface> GazeboSimSystem::export_command_interfaces() {
+-  return std::move(this->command_interfaces_);
++std::vector<hardware_interface::CommandInterface::SharedPtr> GazeboSimSystem::on_export_command_interfaces() {
++  auto interfaces = this->parent_->on_export_command_interfaces();
++  for (auto& gripper_system : this->gripper_systems_) {
++    gripper_system->exportCommandInterfaces(interfaces);
++  }
++  for (auto& drive_mode : this->drive_modes_) {
++    drive_mode.command_interface = CreateInterface<hardware_interface::CommandInterface>(
++        drive_mode.name, "command_drive_mode", drive_mode.command_value);
++    interfaces.push_back(drive_mode.command_interface);
++  }
++  return interfaces;
+ }
+ 
+ CallbackReturn GazeboSimSystem::on_activate(const rclcpp_lifecycle::State& previous_state) {
+@@ -419,12 +436,15 @@ hardware_interface::return_type GazeboSimSystem::perform_command_mode_switch(
+       if (interface_name == (drive_mode.name + "/" + hardware_interface::HW_IF_POSITION)) {
+         drive_mode.command_value = gz_ros2_control::GazeboSimSystemInterface::ControlMethod_::POSITION;
+         drive_mode.previous_command_value = drive_mode.command_value;
++        WriteValue(drive_mode.command_interface, drive_mode.command_value);
+       } else if (interface_name == (drive_mode.name + "/" + hardware_interface::HW_IF_VELOCITY)) {
+         drive_mode.command_value = gz_ros2_control::GazeboSimSystemInterface::ControlMethod_::VELOCITY;
+         drive_mode.previous_command_value = drive_mode.command_value;
++        WriteValue(drive_mode.command_interface, drive_mode.command_value);
+       } else if (interface_name == (drive_mode.name + "/" + hardware_interface::HW_IF_EFFORT)) {
+         drive_mode.command_value = gz_ros2_control::GazeboSimSystemInterface::ControlMethod_::EFFORT;
+         drive_mode.previous_command_value = drive_mode.command_value;
++        WriteValue(drive_mode.command_interface, drive_mode.command_value);
+       }
+     }
+   }
+@@ -437,6 +457,7 @@ hardware_interface::return_type GazeboSimSystem::write(
+   std::vector<std::string> start_interfaces;
+   std::vector<std::string> stop_interfaces;
+   for (auto& drive_mode : drive_modes_) {
++    ReadCommand(drive_mode.command_interface, drive_mode.command_value);
+     if (drive_mode.command_value != drive_mode.previous_command_value) {
+       if (drive_mode.command_value == gz_ros2_control::GazeboSimSystemInterface::ControlMethod_::POSITION) {
+         start_interfaces.push_back(drive_mode.name + "/" + hardware_interface::HW_IF_POSITION);

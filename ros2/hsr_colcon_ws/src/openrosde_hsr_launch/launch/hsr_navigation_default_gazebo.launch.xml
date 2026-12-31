@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- https://github.com/hsr-project/hsrb_rosnav/tree/jazzy -->
+  <!-- Upstream default: $(find-pkg-share hsrb_rosnav_config)/launch/navigation_launch.py -->
+
+  <!-- Map of the apartment world, which Toyota does not provide, so this platform holds its own. -->
+  <arg name="map" default="$(find-pkg-share openrosde_hsr_launch)/config/maps/gazebo/apartment/map.yaml" />
+
+  <!-- Start the navigation (AMCL + Nav2) with the upstream parameters, which place the robot at the origin of the map. -->
+  <!-- The controller of the base reads 'geometry_msgs/msg/Twist', while Nav2 on Lyrical publishes 'geometry_msgs/msg/TwistStamped' unless told otherwise. -->
+  <group>
+    <set_parameter name="enable_stamped_cmd_vel" value="false" />
+    <include file="$(find-pkg-share hsrb_rosnav_config)/launch/navigation_launch.py">
+      <arg name="map" value="$(var map)" />
+      <arg name="use_sim_time" value="true" />
+    </include>
+  </group>
+
+</launch>

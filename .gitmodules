@@ -1,0 +1,65 @@
+[submodule "ros2/hsr_colcon_ws/src/hsrb_common"]
+	path = ros2/hsr_colcon_ws/src/hsrb_common
+	url = https://github.com/hsr-project/hsrb_common.git
+	branch = jazzy
+	ignore = dirty
+[submodule "ros2/hsr_colcon_ws/src/hsrb_controllers"]
+	path = ros2/hsr_colcon_ws/src/hsrb_controllers
+	url = https://github.com/hsr-project/hsrb_controllers.git
+	branch = jazzy
+	ignore = dirty
+[submodule "ros2/hsr_colcon_ws/src/hsrb_manipulation"]
+	path = ros2/hsr_colcon_ws/src/hsrb_manipulation
+	url = https://github.com/hsr-project/hsrb_manipulation.git
+	branch = jazzy
+	ignore = dirty
+[submodule "ros2/hsr_colcon_ws/src/hsrb_moveit"]
+	path = ros2/hsr_colcon_ws/src/hsrb_moveit
+	url = https://github.com/hsr-project/hsrb_moveit.git
+	branch = jazzy
+	ignore = dirty
+[submodule "ros2/hsr_colcon_ws/src/hsrb_rosnav"]
+	path = ros2/hsr_colcon_ws/src/hsrb_rosnav
+	url = https://github.com/hsr-project/hsrb_rosnav.git
+	branch = jazzy
+	ignore = dirty
+[submodule "ros2/hsr_colcon_ws/src/hsrb_simulator"]
+	path = ros2/hsr_colcon_ws/src/hsrb_simulator
+	url = https://github.com/hsr-project/hsrb_simulator.git
+	branch = jazzy
+	ignore = dirty
+[submodule "ros2/hsr_colcon_ws/src/tmc_common"]
+	path = ros2/hsr_colcon_ws/src/tmc_common
+	url = https://github.com/hsr-project/tmc_common.git
+	branch = jazzy
+	ignore = dirty
+[submodule "ros2/hsr_colcon_ws/src/tmc_common_msgs"]
+	path = ros2/hsr_colcon_ws/src/tmc_common_msgs
+	url = https://github.com/hsr-project/tmc_common_msgs.git
+	branch = jazzy
+	ignore = dirty
+[submodule "ros2/hsr_colcon_ws/src/tmc_drivers"]
+	path = ros2/hsr_colcon_ws/src/tmc_drivers
+	url = https://github.com/hsr-project/tmc_drivers.git
+	branch = jazzy
+	ignore = dirty
+[submodule "ros2/hsr_colcon_ws/src/tmc_gazebo"]
+	path = ros2/hsr_colcon_ws/src/tmc_gazebo
+	url = https://github.com/hsr-project/tmc_gazebo.git
+	branch = jazzy
+	ignore = dirty
+[submodule "ros2/hsr_colcon_ws/src/tmc_manipulation_base"]
+	path = ros2/hsr_colcon_ws/src/tmc_manipulation_base
+	url = https://github.com/hsr-project/tmc_manipulation_base.git
+	branch = jazzy
+	ignore = dirty
+[submodule "ros2/hsr_colcon_ws/src/tmc_navigation"]
+	path = ros2/hsr_colcon_ws/src/tmc_navigation
+	url = https://github.com/hsr-project/tmc_navigation.git
+	branch = jazzy
+	ignore = dirty
+[submodule "ros2/hsr_colcon_ws/src/tmc_realtime_control"]
+	path = ros2/hsr_colcon_ws/src/tmc_realtime_control
+	url = https://github.com/hsr-project/tmc_realtime_control.git
+	branch = jazzy
+	ignore = dirty
