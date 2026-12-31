@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- https://github.com/hsr-project/hsrb_moveit/tree/jazzy -->
+  <!-- Upstream default: $(find-pkg-share hsrb_moveit_config)/config/moveit.rviz -->
+
+  <!-- 'environment' is 'gazebo' for the simulated robot, whose clock is that of the simulation, or 'realworld' for the real one. -->
+  <arg name="environment" description="Robot to work with">
+    <choice value="gazebo" />
+    <choice value="realworld" />
+  </arg>
+  <let name="use_sim_time" value="$(eval '\'$(var environment)\' == \'gazebo\'')" />
+
+  <arg name="rviz_config" default="$(find-pkg-share openrosde_hsr_launch)/config/rviz/hsr_rviz_default.rviz" />
+
+  <!-- Frame that RViz draws in: 'map' of the navigation in Gazebo, in which it takes a pose estimate and a goal, or 'odom' of the base for the real robot, which has no navigation here. -->
+  <arg name="fixed_frame" default="$(eval '\'map\' if \'$(var environment)\' == \'gazebo\' else \'odom\'')" />
+
+  <!-- Display RViz with a custom layout to monitor the Toyota HSR robot, and stop the launch file when it closes. -->
+  <!-- It loads the model with which MoveIt plans, the SRDF, the kinematics, and the joint limits itself, since the topic '/robot_description' holds a model without the joints of the base, with which RViz stops once MoveIt runs. -->
+  <node pkg="rviz2" exec="rviz2" name="rviz" on_exit="shutdown" args="-d $(var rviz_config) -f $(var fixed_frame)">
+    <param name="robot_description" value="$(command 'python3 $(find-pkg-prefix openrosde_hsr_launch)/lib/openrosde_hsr_launch/print_moveit_model.py')" type="str" />
+    <param name="robot_description_semantic" value="$(command 'cat $(find-pkg-share hsrb_moveit_config)/config/hsrb.srdf')" type="str" />
+    <param from="$(command 'python3 $(find-pkg-prefix openrosde_hsr_launch)/lib/openrosde_hsr_launch/write_moveit_parameters.py')" />
+    <param name="use_sim_time" value="$(var use_sim_time)" />
+    <remap from="move_action" to="move_group" />
+  </node>
+
+  <!-- Maximize the RViz window after it opens. -->
+  <executable cmd="$(find-pkg-prefix openrosde_launch)/lib/openrosde_launch/maximize-app-window.bash RViz" />
+
+</launch>

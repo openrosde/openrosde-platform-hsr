@@ -1,0 +1,13 @@
+diff --git a/tmc_exxx_servo_motor_protocol/CMakeLists.txt b/tmc_exxx_servo_motor_protocol/CMakeLists.txt
+index 9d5cc28..b9487ff 100644
+--- a/tmc_exxx_servo_motor_protocol/CMakeLists.txt
++++ b/tmc_exxx_servo_motor_protocol/CMakeLists.txt
+@@ -5,7 +5,7 @@ find_package(ament_cmake REQUIRED)
+ find_package(ament_index_cpp REQUIRED)
+ find_package(rclcpp REQUIRED)
+ 
+-find_package(Boost REQUIRED COMPONENTS system filesystem)
++find_package(Boost REQUIRED COMPONENTS filesystem)
+ 
+ add_library(${PROJECT_NAME} SHARED
+   src/${PROJECT_NAME}/exxx_error_category.cpp

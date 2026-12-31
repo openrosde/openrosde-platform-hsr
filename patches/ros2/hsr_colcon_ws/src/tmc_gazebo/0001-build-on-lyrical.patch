@@ -1,0 +1,40 @@
+diff --git a/tmc_gazebo_worlds/worlds/include/physics.xacro b/tmc_gazebo_worlds/worlds/include/physics.xacro
+index d11a24c..71e3ddb 100644
+--- a/tmc_gazebo_worlds/worlds/include/physics.xacro
++++ b/tmc_gazebo_worlds/worlds/include/physics.xacro
+@@ -9,7 +9,7 @@
+     <render_engine>ogre2</render_engine>
+   </plugin>
+   <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+-  <plugin filename="ignition-gazebo-forcetorque-system" name="ignition::gazebo::systems::ForceTorque"/>
++  <plugin filename="gz-sim-forcetorque-system" name="gz::sim::systems::ForceTorque"/>
+ 
+   <gravity>0 0 -9.8</gravity>
+ 
+diff --git a/tmc_gz_plugins/CMakeLists.txt b/tmc_gz_plugins/CMakeLists.txt
+index db063fe..ea29103 100644
+--- a/tmc_gz_plugins/CMakeLists.txt
++++ b/tmc_gz_plugins/CMakeLists.txt
+@@ -4,16 +4,16 @@ project(tmc_gz_plugins)
+ 
+ find_package(ament_cmake REQUIRED)
+ 
+-find_package(gz-sim8 REQUIRED)
+-set(GZ_GAZEBO_VER ${gz-sim8_VERSION_MAJOR})
++find_package(gz_sim_vendor REQUIRED)
++find_package(gz-sim REQUIRED)
+ 
+-find_package(gz-plugin2 REQUIRED)
+-set(GZ_PLUGIN_VER ${gz-plugin2_VERSION_MAJOR})
++find_package(gz_plugin_vendor REQUIRED)
++find_package(gz-plugin REQUIRED COMPONENTS register)
+ 
+ add_library(${PROJECT_NAME}-odometry-publisher-system SHARED src/odometry_publisher.cpp)
+ target_link_libraries(${PROJECT_NAME}-odometry-publisher-system
+-  gz-sim${GZ_GAZEBO_VER}::core
+-  gz-plugin${GZ_PLUGIN_VER}::register
++  gz-sim::core
++  gz-plugin::register
+ )
+ 
+ install(TARGETS ${PROJECT_NAME}-odometry-publisher-system

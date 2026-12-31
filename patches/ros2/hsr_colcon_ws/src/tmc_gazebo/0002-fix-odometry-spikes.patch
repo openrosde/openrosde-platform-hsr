@@ -1,0 +1,14 @@
+diff --git a/tmc_gz_plugins/src/odometry_publisher.cpp b/tmc_gz_plugins/src/odometry_publisher.cpp
+index 17f2df2..15610a1 100644
+--- a/tmc_gz_plugins/src/odometry_publisher.cpp
++++ b/tmc_gz_plugins/src/odometry_publisher.cpp
+@@ -355,6 +355,9 @@ math::Vector3d OdometryPublisherPrivate::CalculateAngularVelocity(
+   double rotationAngle;
+   rotationDiff.AxisAngle(rotationAxis, rotationAngle);
+ 
++  // OpenRoSDE-specific: a quaternion and its negative are the same rotation, so an angle beyond half a turn is the short rotation the other way, and not a turn at more than 100 rad/s.
++  rotationAngle = std::remainder(rotationAngle, 2.0 * GZ_PI);
++
+   const math::Vector3d angularVelocity =
+     (rotationAngle / _dt.count()) * rotationAxis;
+ 
