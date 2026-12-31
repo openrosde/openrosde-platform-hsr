@@ -27,4 +27,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 - On ROS 1, the simulation publishes the odometry of the robot (#4).
 - The bringup of the real robot ends with an error, since this platform has none, where it ended with success (#4).
 
-[Unreleased]: https://github.com/openrosde/openrosde-platform-hsr/commits/dev
+## [3.1.0] - 2026-12-31
+
+The first version of the HSR in its own repository.
+It goes with the core 3.1 of OpenRoSDE.
+
+### Added
+
+- The platform `hsr` runs the Toyota HSR in simulation on ROS 1 Noetic, with MoveIt, navigation, and Gazebo.
+
+[Unreleased]: https://github.com/openrosde/openrosde-platform-hsr/compare/v3.1.0...dev
+[3.1.0]: https://github.com/openrosde/openrosde-platform-hsr/releases/tag/v3.1.0
