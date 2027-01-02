@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- OpenRoSDE-specific: the HSR in Gazebo without a GUI, with its navigation, which 'ci/check-example-behavior.bash' starts in a container without network, for the CI only. -->
+
+  <!-- Start the HSR in the world of its bringup, with 'gzserver' alone and no 'gzclient'. -->
+  <include file="$(find openrosde_hsr_launch)/launch/hsr_bringup_default_gazebo.launch">
+    <arg name="gui" value="false" />
+  </include>
+
+  <!-- Start its navigation, as the panes of the platform do. -->
+  <include file="$(find openrosde_hsr_launch)/launch/hsr_navigation_default_gazebo.launch" />
+
+</launch>

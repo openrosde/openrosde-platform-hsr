@@ -130,8 +130,7 @@ Start the bringup and the navigation, then load the `HSR Example Behavior` behav
 - The CI of the core builds `hsr-ros2-devel` on the base image of ROS 2 and tests the setup `hsr-ros2`: it builds the colcon workspace, checks the robot model through `rosbridge`, and resolves every launch entry point of the panes, with the files that it includes and the programs that it runs.
 - `ci/check-in-container.bash` then runs `ci/check-ros2-robot.bash` in the container with no network, which starts `ci/hsr_ros2_check.launch.xml` with the robot in an empty world of Gazebo without a window.
 - `ci/check-ros2-robot.py` checks the controllers and the sensors, plans and executes motions of the arm, and of the arm with the base, through `/move_group`, opens and closes the gripper, and drives the base in three directions.
-
-The CI does not cover the navigation, which needs the apartment world.
+- It then runs `ci/check-example-behavior.bash`, which drives the robot for one lap of the example behavior in Gazebo, with Nav2, and fails unless every motion brings it to its waypoint and a stop leaves it still.
 
 ## 📜 Third-Party Software and Licensing
 

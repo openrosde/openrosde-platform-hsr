@@ -7,7 +7,7 @@ The `openrosde_hsr_behaviors` directory contains the FlexBE behavior packages fo
 
 ## Open-Source Scope
 
-The example HSR behavior implements looping navigation between two waypoints in the WRS 2020 apartment world using `MoveBaseState` and `WaitState`, mirroring the structure of the TurtleBot3 and Fetch examples.
+The example HSR behavior implements looping navigation between two waypoints in the WRS 2020 apartment world using `MoveBaseState` of `openrosde_flexbe_states` of the core and `WaitState`, mirroring the structure of the TurtleBot3 and Fetch examples.
 The Toyota `tmc_wrs_binary` image ships a working ROS Noetic MoveIt configuration, so behaviors using `SrdfStateToMoveit` (against the `arm`/`whole_body` MoveIt groups) can be added in the FlexBE App on top of this example.
 
 ## Usage

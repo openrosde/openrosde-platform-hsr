@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<launch>
+
+  <!-- OpenRoSDE-specific: the Toyota HSR on ROS 2 in Gazebo without a window, with its navigation, which 'ci/check-example-behavior.bash' starts in a container without network, for the CI only. -->
+  <!-- Start its navigation in a scope of its own and before the bringup, whose namespace would name the nodes of Nav2 too, while a session starts each in its own pane. -->
+  <group>
+    <include file="$(find-pkg-share openrosde_hsr_launch)/launch/hsr_navigation_default_gazebo.launch.xml" />
+  </group>
+
+  <!-- Keep the bringup out of any scope, since it still reads its arguments once its controllers have started. -->
+  <include file="$(find-pkg-share openrosde_hsr_launch)/launch/hsr_bringup_default_gazebo.launch.xml">
+    <arg name="gui" value="false" />
+  </include>
+
+</launch>
