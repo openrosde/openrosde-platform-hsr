@@ -3,7 +3,7 @@
 ################################################################################
 
 # This script checks that the FlexBE example behavior of the HSR moves the robot for several laps in Gazebo, on ROS 1 and on ROS 2, as part of the CI of OpenRoSDE.
-# It starts 'ci/hsr_behavior_check.launch' on ROS 1 or 'ci/hsr_behavior_check.launch.xml' on ROS 2, the HSR in Gazebo without a window with its navigation, then runs the behavior with 'ci/check-simulated-behavior.py' of the core, which measures every motion.
+# 'ci/start-simulation.bash' starts 'ci/hsr_behavior_check.launch' on ROS 1 or 'ci/hsr_behavior_check.launch.xml' on ROS 2, the HSR in Gazebo without a window with its navigation, and this script runs the behavior with 'ci/check-simulated-behavior.py' of the core, which measures every motion.
 # It starts nothing in a container that has a network, so that only the simulated robot can move.
 # 'ci/check-no-motion.bash' of the core allows both launch files, since 'ci/allowed-simulation-launches.txt' names them.
 #
@@ -23,13 +23,10 @@ openrosde-prepare-simulation
 
 # Start the simulation in a process group of its own, then run the behavior against it.
 echo "Starting the HSR in Gazebo with its navigation, with no network..."
+setsid bash "${OPENROSDE_HSR_CI_DIR}/start-simulation.bash" < /dev/null > "${OPENROSDE_SIMULATION_LOG_FILE}" 2>&1 &
+OPENROSDE_SIMULATION_PID=$!
+OPENROSDE_HSR_MODEL_OPTIONS=(--model hsrb --map-origin=-2.1,1.2,-1.57)
 if [ "${ROS_VERSION}" = "2" ]; then
-  setsid ros2 launch "${OPENROSDE_HSR_CI_DIR}/hsr_behavior_check.launch.xml" < /dev/null > "${OPENROSDE_SIMULATION_LOG_FILE}" 2>&1 &
-  OPENROSDE_SIMULATION_PID=$!
   OPENROSDE_HSR_MODEL_OPTIONS=(--model hsrb --map-origin=6.0,4.5,0.0)
-else
-  setsid roslaunch -p "${OPENROSDE_SIMULATION_MASTER_PORT}" "${OPENROSDE_HSR_CI_DIR}/hsr_behavior_check.launch" < /dev/null > "${OPENROSDE_SIMULATION_LOG_FILE}" 2>&1 &
-  OPENROSDE_SIMULATION_PID=$!
-  OPENROSDE_HSR_MODEL_OPTIONS=(--model hsrb --map-origin=-2.1,1.2,-1.57)
 fi
 timeout 900 python3 "${OPENROSDE_CONTAINER_ROOT_DIR}/ci/check-simulated-behavior.py" openrosde_hsr_flexbe_behaviors.hsr_example_behavior_sm HsrExampleBehaviorSM "${OPENROSDE_HSR_MODEL_OPTIONS[@]}" --laps "${1:-3}"

@@ -1,0 +1,24 @@
+# Settings of the HSR on ROS 2 for the benchmark of OpenRoSDE, which 'docs/benchmark.md' of the core describes.
+# 'ci/start-simulation.bash' starts its simulation.
+
+# Largest distance at which the robot has reached a mark, in meters, with the tolerance of its planner and the error of its localization.
+tolerance: 0.5
+
+# Options of 'benchmark/record_robot.py' of the core: the model of the robot in Gazebo, and the origin of the map in its world.
+recorder: [--model, hsrb, '--map-origin=6.0,4.5,0.0']
+
+# Settings of 'openrois-adapter-rosbridge', whose places are the marks, with room around each, and the start of the robot, as x, y, and heading on the map.
+# The speed is the default one of the navigation of the robot.
+openrois:
+  engine_id: hsr
+  ros_version: 2
+  pose:
+    map_frame: map
+    robot_frame: base_footprint
+  navigation:
+    action: /navigate_to_pose
+    places:
+      mark_a: 1.0,0.0,0.0
+      mark_b: 0.0,1.0,0.0
+      mark_c: 1.0,1.0,0.0
+      home: 0.0,0.0,0.0

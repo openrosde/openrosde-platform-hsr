@@ -1,6 +1,6 @@
 # Launch files of simulations that a script of 'ci/' may start with 'roslaunch' or 'ros2 launch', which 'ci/check-no-motion.bash' of the core reads, one file name per line.
 # 'ci/check-ros2-robot.bash' starts the Toyota HSR on ROS 2 in Gazebo with MoveIt, in a container without network.
 hsr_ros2_check.launch.xml
-# 'ci/check-example-behavior.bash' starts the HSR on ROS 1 or ROS 2 in Gazebo, with its navigation, in a container without network.
+# 'ci/start-simulation.bash' starts, for 'ci/check-example-behavior.bash' and for the benchmark of the core, the HSR on ROS 1 or ROS 2 in Gazebo, with its navigation, in a container without network.
 hsr_behavior_check.launch
 hsr_behavior_check.launch.xml
