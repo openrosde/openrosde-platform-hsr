@@ -15,8 +15,8 @@ from flexbe_core import (
     OperatableStateMachine,
     PriorityContainer,
 )
-from flexbe_navigation_states.move_base_state import MoveBaseState
 from flexbe_states.wait_state import WaitState
+from openrosde_flexbe_states.move_base_state import MoveBaseState
 
 # Additional imports can be added inside the following tags
 # [MANUAL_IMPORT]

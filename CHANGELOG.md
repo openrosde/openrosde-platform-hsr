@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/2.0.0/),
 
 ## [Unreleased]
 
+### Added
+
+- The tests run the example behavior on ROS 1 and ROS 2 in Gazebo and check that the robot follows each move, and that it stops when the behavior stops (#10).
+
+### Fixed
+
+- On ROS 1, the example behavior sends its waypoints in the frame of the map, and no longer in that of the odometry, which drifts (#10).
+
 ## [4.0.0-beta.1] - 2026-12-31
 
 Version 4 of the HSR adds its simulation on ROS 2 beside ROS 1.

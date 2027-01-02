@@ -110,7 +110,7 @@ The following launch files are available for the Toyota HSR platform (package: `
 
 ## 🧪 FlexBE Behavior
 
-The `openrosde_hsr_flexbe_behaviors` package provides an example behavior that loops navigation between two waypoints in the WRS 2020 apartment world using `MoveBaseState` and `WaitState`.
+The `openrosde_hsr_flexbe_behaviors` package provides an example behavior that loops navigation between two waypoints in the WRS 2020 apartment world using `MoveBaseState` of `openrosde_flexbe_states` of the core and `WaitState`.
 
 To start the FlexBE behavior engine and app:
 
